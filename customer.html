@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>توصيل | Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--g:#0b8f6a;--gd:#066b50;--gl:#e6f6f0;--y:#ffc233;--bg:#f4f5f7;--c:#fff;--t:#1b1f24;--m:#6b7280;--b:#e5e7eb;--r:#e5484d}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Tajawal,system-ui,sans-serif;background:var(--bg);color:var(--t);padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input,textarea{font:inherit;width:100%;padding:12px 14px;border:1.5px solid var(--b);border-radius:12px;background:#fff;color:var(--t)}
+input:focus,textarea:focus{outline:2px solid var(--g);border-color:var(--g)}
+.top{position:sticky;top:0;z-index:20;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 12px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+.logo{font-weight:800;font-size:20px}
+.lang{background:rgba(255,255,255,.2);padding:6px 12px;border-radius:20px;font-weight:700;font-size:13px}
+.search{margin-top:10px;background:#fff;color:var(--t);border-radius:14px;border:0}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 14px 10px;scrollbar-width:none}
+.chip{flex:none;padding:8px 16px;border-radius:20px;background:#fff;border:1.5px solid var(--b);font-weight:700;font-size:14px}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+.h{font-size:18px;font-weight:800;margin:6px 0 10px}
+.shop{background:var(--c);border-radius:18px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.06);width:100%;text-align:start;display:block}
+.ban{height:104px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative}
+.pill{position:absolute;top:10px;inset-inline-start:10px;background:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:700}
+.pill.o{color:var(--g)}.pill.c{color:var(--r)}
+.shop.closed{opacity:.6}
+.sb{padding:10px 14px 12px}.sn{font-weight:800;font-size:17px}.sm{color:var(--m);font-size:13px;margin-top:2px}
+.back{background:rgba(255,255,255,.2);width:36px;height:36px;border-radius:50%;font-size:18px}
+.prod{display:flex;gap:12px;align-items:center;background:#fff;padding:12px;border-radius:16px;margin-bottom:10px}
+.pi{width:64px;height:64px;border-radius:14px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.pn{font-weight:700}.pd{color:var(--m);font-size:13px;margin:2px 0}.pp{font-weight:800;color:var(--gd)}
+.out{opacity:.5}
+.add{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-size:22px;font-weight:700;line-height:1}
+.step{display:flex;align-items:center;gap:10px;background:var(--gl);border-radius:20px;padding:2px}
+.step button{width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;font-size:18px;font-weight:700}
+.step b{min-width:16px;text-align:center}
+.bar{position:fixed;inset-inline:14px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:15;background:var(--y);color:#1b1f24;border-radius:16px;padding:14px 18px;display:flex;justify-content:space-between;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.2);max-width:612px;margin:0 auto}
+.nav{position:fixed;bottom:0;inset-inline:0;background:#fff;border-top:1px solid var(--b);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:30}
+.nav button{flex:1;padding:9px 0 7px;font-size:12px;font-weight:700;color:var(--m);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.nav button span{font-size:21px}.nav .on{color:var(--g)}
+.dot{position:absolute;top:4px;inset-inline-start:calc(50% + 6px);background:var(--r);color:#fff;border-radius:10px;font-size:11px;padding:0 6px}
+.card{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px}
+.btn{width:100%;background:var(--g);color:#fff;padding:14px;border-radius:14px;font-weight:800;font-size:16px;margin-top:8px}
+.btn.s{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.btn:disabled{opacity:.5}
+label{display:block;font-weight:700;font-size:14px;margin:10px 0 5px}
+.err{color:var(--r);font-size:14px;margin-top:8px;font-weight:700}
+.ok{background:var(--gl);color:var(--gd);padding:12px;border-radius:12px;font-weight:700;margin-bottom:12px}
+.empty{text-align:center;color:var(--m);padding:40px 10px}
+.empty b{display:block;font-size:40px}
+.track{display:flex;gap:4px;margin:10px 0 4px}.track i{flex:1;height:6px;border-radius:3px;background:var(--b)}.track i.d{background:var(--g)}
+.st{font-weight:800;color:var(--gd)}.st.x{color:var(--r)}
+.auth{max-width:420px;margin:0 auto;padding:30px 18px}
+.hero{text-align:center;padding:26px 0 8px}.hero b{font-size:54px;display:block}.hero h1{font-size:26px;font-weight:800;margin-top:6px;color:var(--gd)}.hero p{color:var(--m)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+.tot{border-top:1.5px dashed var(--b);margin-top:8px;padding-top:10px;font-weight:800;font-size:17px}
+@media(prefers-reduced-motion:no-preference){.shop:active,.prod:active{transform:scale(.99)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const SB_URL='https://impkmmgnqmxdbiimjwyb.supabase.co';
+const SB_KEY='sb_publishable_I-dGUkm2fiGW6AmwulkeOg_BTQDijjk';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+
+const I18N={
+ar:{app:'توصيل',lang:'English',search:'ابحث عن متجر أو منتج…',all:'الكل',shops:'المتاجر',home:'الرئيسية',cart:'السلة',orders:'طلباتي',acct:'حسابي',
+open:'مفتوح',closed:'مغلق',noShops:'لا توجد متاجر متاحة الآن',noShopsH:'تحقق لاحقاً أو جرّب بحثاً آخر',noProd:'لا توجد منتجات بعد',outStock:'غير متوفر',
+view:'عرض السلة',items:'منتجات',emptyCart:'السلة فارغة',emptyCartH:'أضف منتجات من أحد المتاجر',
+name:'الاسم',phone:'رقم الهاتف',addr:'عنوان التوصيل',notes:'ملاحظات (اختياري)',custom:'طلب خاص (اختياري)',customH:'اكتب ما تريده إن لم تجده في القائمة',
+place:'تأكيد الطلب',pay:'الدفع نقداً عند الاستلام',sub:'المجموع',fee:'التوصيل',total:'الإجمالي',clear:'إفراغ السلة',
+sent:'تم إرسال طلبك بنجاح!',noOrders:'لا توجد طلبات بعد',noOrdersH:'اطلب من أحد المتاجر وسيظهر هنا',
+login:'تسجيل الدخول',signup:'إنشاء حساب',email:'البريد الإلكتروني',pass:'كلمة المرور',logout:'تسجيل الخروج',
+haveAcc:'لدي حساب',noAcc:'ليس لدي حساب',tag:'اطلب من متاجر منطقتك',checkMail:'تحقق من بريدك الإلكتروني لتأكيد الحساب ثم سجّل الدخول.',
+notCust:'هذا الحساب ليس حساب زبون. استخدم صفحة التاجر أو سجّل الخروج.',
+otherShop:'سلتك تحتوي منتجات من متجر آخر. هل تريد إفراغها؟',
+e_shop_unavailable:'المتجر مغلق أو غير متاح حالياً.',e_missing_details:'أدخل رقم الهاتف وعنوان التوصيل.',e_empty_order:'السلة فارغة.',e_product_unavailable:'أحد المنتجات لم يعد متوفراً.',e_bad_quantity:'الكمية غير صحيحة.',e_not_logged_in:'سجّل الدخول أولاً.',e_other:'حدث خطأ. حاول مرة أخرى.',
+placed:'تم الإرسال',accepted:'تم القبول',preparing:'قيد التحضير',ready:'جاهز',picked_up:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي',
+loading:'جارٍ التحميل…',cats:{}},
+en:{app:'Delivery',lang:'عربي',search:'Search shops or products…',all:'All',shops:'Shops',home:'Home',cart:'Cart',orders:'Orders',acct:'Account',
+open:'Open',closed:'Closed',noShops:'No shops available right now',noShopsH:'Check back later or try another search',noProd:'No products yet',outStock:'Out of stock',
+view:'View cart',items:'items',emptyCart:'Your cart is empty',emptyCartH:'Add products from a shop',
+name:'Name',phone:'Phone number',addr:'Delivery address',notes:'Notes (optional)',custom:'Special request (optional)',customH:'Write what you want if it is not on the menu',
+place:'Place order',pay:'Cash on delivery',sub:'Subtotal',fee:'Delivery',total:'Total',clear:'Clear cart',
+sent:'Your order was sent!',noOrders:'No orders yet',noOrdersH:'Order from a shop and it will show here',
+login:'Log in',signup:'Create account',email:'Email',pass:'Password',logout:'Log out',
+haveAcc:'I have an account',noAcc:'I need an account',tag:'Order from shops near you',checkMail:'Check your email to confirm your account, then log in.',
+notCust:'This is not a customer account. Use the merchant page or log out.',
+otherShop:'Your cart has items from another shop. Clear it?',
+e_shop_unavailable:'This shop is closed or unavailable.',e_missing_details:'Enter your phone and delivery address.',e_empty_order:'Your cart is empty.',e_product_unavailable:'A product is no longer available.',e_bad_quantity:'Invalid quantity.',e_not_logged_in:'Please log in first.',e_other:'Something went wrong. Try again.',
+placed:'Sent',accepted:'Accepted',preparing:'Preparing',ready:'Ready',picked_up:'On the way',delivered:'Delivered',cancelled:'Cancelled',
+loading:'Loading…',cats:{}}
+};
+const S={lang:localStorage.getItem('lang')||'ar',user:null,prof:null,view:'home',shops:[],cat:'all',q:'',shop:null,prods:[],cart:{shopId:null,shopName:'',items:{}},orders:[],mode:'login',msg:'',err:'',busy:false,done:false};
+const t=k=>I18N[S.lang][k]??k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Number(n||0).toFixed(2);
+const $=id=>document.getElementById(id);
+const EMO=[['مطعم|restaurant|food|وجبات|برغر|pizza|بيتزا','🍔'],['سوبر|market|grocery|بقال|ميني','🛒'],['صيدلية|pharm','💊'],['حلو|sweet|dessert|كيك|cake|bake|مخبز','🍰'],['قهوة|coffee|cafe|كافيه','☕'],['خضار|فاكه|veg|fruit','🥬'],['لحم|meat|butcher|مشاو','🥩']];
+const emo=c=>{c=(c||'').toLowerCase();for(const[p,e]of EMO)if(new RegExp(p).test(c))return e;return '🏪'};
+const HUES=[160,200,25,340,265,45,185];
+const grad=n=>{let h=0;for(const ch of String(n))h=(h*31+ch.charCodeAt(0))%HUES.length;const x=HUES[h];return`linear-gradient(135deg,hsl(${x} 60% 88%),hsl(${x} 55% 74%))`};
+
+function setLang(l){S.lang=l;localStorage.setItem('lang',l);document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';render()}
+function cartCount(){return Object.values(S.cart.items).reduce((a,i)=>a+i.q,0)}
+function cartTotal(){return Object.values(S.cart.items).reduce((a,i)=>a+i.q*Number(i.p.price_usd),0)}
+
+async function init(){
+  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
+  render();
+  sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_OUT'){S.user=null;S.prof=null;render()}});
+  const{data}=await sb.auth.getSession();
+  if(data.session){await loadProfile(data.session.user)}else render();
+  setInterval(()=>{if(S.user&&S.view==='orders')loadOrders(true)},20000);
+}
+async function loadProfile(u){
+  S.user=u;
+  const{data}=await sb.from('profiles').select('role,full_name,phone').eq('id',u.id).maybeSingle();
+  S.prof=data||{role:'customer'};
+  if(S.prof.role==='customer'){await loadShops()}
+  render();
+}
+async function loadShops(){
+  const{data}=await sb.from('shops').select('id,name,category,is_open,address').eq('is_approved',true).order('name');
+  S.shops=data||[];render();
+}
+async function openShop(id){
+  const sh=S.shops.find(s=>s.id===id);if(!sh)return;
+  S.shop=sh;S.view='shop';S.prods=null;render();window.scrollTo(0,0);
+  const{data}=await sb.from('products').select('id,name,description,price_usd,in_stock').eq('shop_id',id).order('created_at');
+  S.prods=data||[];render();
+}
+function add(pid){
+  const p=S.prods.find(x=>x.id===pid);if(!p||p.in_stock===false||S.shop.is_open===false)return;
+  if(S.cart.shopId&&S.cart.shopId!==S.shop.id&&cartCount()>0){if(!confirm(t('otherShop')))return;S.cart={shopId:null,shopName:'',items:{}}}
+  S.cart.shopId=S.shop.id;S.cart.shopName=S.shop.name;
+  const it=S.cart.items[pid]||(S.cart.items[pid]={p,q:0});if(it.q<99)it.q++;render();
+}
+function dec(pid){const it=S.cart.items[pid];if(!it)return;it.q--;if(it.q<=0)delete S.cart.items[pid];if(!cartCount())S.cart={shopId:null,shopName:'',items:{}};render()}
+function clearCart(){S.cart={shopId:null,shopName:'',items:{}};render()}
+function go(v){S.view=v;S.err='';S.done=false;if(v==='orders')loadOrders();if(v==='home')S.shop=null;render();window.scrollTo(0,0)}
+
+async function loadOrders(quiet){
+  let r=await sb.from('orders').select('id,status,total_usd,created_at,shops(name),order_items(name,quantity)').order('created_at',{ascending:false}).limit(30);
+  if(r.error)r=await sb.from('orders').select('id,status,total_usd,created_at,order_items(name,quantity)').order('created_at',{ascending:false}).limit(30);
+  S.orders=r.data||[];if(S.view==='orders')render();
+}
+async function placeOrder(){
+  const g=id=>$(id).value.trim();
+  const name=g('f_name'),phone=g('f_phone'),addr=g('f_addr'),notes=g('f_notes'),custom=g('f_custom');
+  S.err='';
+  if(!phone||!addr){S.err=t('e_missing_details');render();return}
+  if(!cartCount()&&!custom){S.err=t('e_empty_order');render();return}
+  S.busy=true;render();
+  const items=Object.values(S.cart.items).map(i=>({product_id:i.p.id,quantity:i.q}));
+  const{error}=await sb.rpc('place_order',{p_shop_id:S.cart.shopId||S.shop?.id,p_items:items,p_name:name,p_phone:phone,p_address:addr,p_notes:notes||null,p_custom_text:custom||null});
+  S.busy=false;
+  if(error){const k=Object.keys(I18N.en).find(x=>x.startsWith('e_')&&error.message.includes(x.slice(2)));S.err=t(k||'e_other');render();return}
+  clearCart();S.done=true;S.view='orders';await loadOrders();
+}
+async function auth(){
+  const email=$('a_email').value.trim(),pass=$('a_pass').value;S.err='';S.msg='';
+  if(!email||pass.length<6){S.err=t('e_other');render();return}
+  S.busy=true;render();
+  if(S.mode==='signup'){
+    const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:$('a_name').value.trim(),phone:$('a_phone').value.trim(),role:'customer'}}});
+    S.busy=false;
+    if(error){S.err=error.message;render();return}
+    if(data.session){await loadProfile(data.user);return}
+    S.msg=t('checkMail');S.mode='login';render();return;
+  }
+  const{data,error}=await sb.auth.signInWithPassword({email,password:pass});
+  S.busy=false;
+  if(error){S.err=error.message;render();return}
+  await loadProfile(data.user);
+}
+async function logout(){await sb.auth.signOut();S.user=null;S.prof=null;S.view='home';clearCart()}
+
+/* ---------- views ---------- */
+function authView(){
+  const su=S.mode==='signup';
+  return`<div class="auth"><div class="hero"><b>🛵</b><h1>${t('app')}</h1><p>${t('tag')}</p></div>
+  <div class="card">${S.msg?`<div class="ok">${esc(S.msg)}</div>`:''}
+  ${su?`<label>${t('name')}</label><input id="a_name" autocomplete="name"><label>${t('phone')}</label><input id="a_phone" type="tel" autocomplete="tel" dir="ltr">`:''}
+  <label>${t('email')}</label><input id="a_email" type="email" autocomplete="email" dir="ltr">
+  <label>${t('pass')}</label><input id="a_pass" type="password" autocomplete="${su?'new-password':'current-password'}" dir="ltr">
+  ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+  <button class="btn" ${S.busy?'disabled':''} onclick="auth()">${su?t('signup'):t('login')}</button>
+  <button class="btn s" onclick="S.mode='${su?'login':'signup'}';S.err='';render()">${su?t('haveAcc'):t('noAcc')}</button></div>
+  <button class="lang" style="background:var(--g);color:#fff;display:block;margin:0 auto" onclick="setLang('${S.lang==='ar'?'en':'ar'}')">${t('lang')}</button></div>`;
+}
+function topBar(inner){return`<div class="top">${inner}</div>`}
+function homeView(){
+  const cats=[...new Set(S.shops.map(s=>s.category).filter(Boolean))];
+  const q=S.q.toLowerCase();
+  const list=S.shops.filter(s=>(S.cat==='all'||s.category===S.cat)&&(!q||(s.name||'').toLowerCase().includes(q)||(s.category||'').toLowerCase().includes(q)));
+  return topBar(`<div class="row"><span class="logo">🛵 ${t('app')}</span><span class="sp"></span><button class="lang" onclick="setLang('${S.lang==='ar'?'en':'ar'}')">${t('lang')}</button></div>
+  <input class="search" id="q" placeholder="${t('search')}" value="${esc(S.q)}" oninput="S.q=this.value;renderList()">`)+
+  `<div class="chips"><button class="chip ${S.cat==='all'?'on':''}" onclick="S.cat='all';render()">${t('all')}</button>${cats.map(c=>`<button class="chip ${S.cat===c?'on':''}" onclick="S.cat=this.dataset.c;render()" data-c="${esc(c)}">${emo(c)} ${esc(c)}</button>`).join('')}</div>
+  <div class="wrap" id="list">${shopList(list)}</div>`;
+}
+function shopList(list){
+  if(!list.length)return`<div class="empty"><b>🏪</b>${t('noShops')}<br><small>${t('noShopsH')}</small></div>`;
+  return`<div class="h">${t('shops')}</div>`+list.map(s=>{const o=s.is_open!==false;
+    return`<button class="shop ${o?'':'closed'}" onclick="openShop('${s.id}')"><div class="ban" style="background:${grad(s.name)}">${emo(s.category)}<span class="pill ${o?'o':'c'}">${o?t('open'):t('closed')}</span></div>
+    <div class="sb"><div class="sn">${esc(s.name)}</div><div class="sm">${esc(s.category||'')}${s.address?' • '+esc(s.address):''}</div></div></button>`}).join('');
+}
+function renderList(){
+  const q=S.q.toLowerCase();
+  const list=S.shops.filter(s=>(S.cat==='all'||s.category===S.cat)&&(!q||(s.name||'').toLowerCase().includes(q)||(s.category||'').toLowerCase().includes(q)));
+  $('list').innerHTML=shopList(list);
+}
+function shopView(){
+  const s=S.shop,o=s.is_open!==false;
+  let body;
+  if(S.prods===null)body=`<div class="empty">${t('loading')}</div>`;
+  else if(!S.prods.length)body=`<div class="empty"><b>📦</b>${t('noProd')}</div>`;
+  else body=S.prods.map(p=>{const out=p.in_stock===false,it=S.cart.items[p.id];
+    return`<div class="prod ${out?'out':''}"><div class="pi">${emo(s.category)}</div><div style="flex:1;min-width:0"><div class="pn">${esc(p.name)}</div>${p.description?`<div class="pd">${esc(p.description)}</div>`:''}<div class="pp">${money(p.price_usd)}</div></div>
+    ${out?`<small>${t('outStock')}</small>`:!o?'':it?`<div class="step"><button onclick="add('${p.id}')">+</button><b>${it.q}</b><button onclick="dec('${p.id}')">−</button></div>`:`<button class="add" onclick="add('${p.id}')">+</button>`}</div>`}).join('');
+  return topBar(`<div class="row"><button class="back" onclick="go('home')">${S.lang==='ar'?'→':'←'}</button><div><div class="logo" style="font-size:18px">${esc(s.name)}</div><small>${esc(s.category||'')} • ${o?t('open'):t('closed')}</small></div></div>`)+
+  `<div class="wrap">${body}</div>`+(cartCount()&&S.cart.shopId===s.id?`<button class="bar" onclick="go('cart')"><span>${t('view')} (${cartCount()})</span><span>${money(cartTotal())}</span></button>`:'');
+}
+function cartView(){
+  const its=Object.values(S.cart.items);
+  const head=topBar(`<div class="row"><span class="logo">${t('cart')}</span></div>`);
+  const nm=S.prof?.full_name||'',ph=S.prof?.phone||'';
+  if(!its.length&&!S.done)return head+`<div class="wrap"><div class="empty"><b>🛒</b>${t('emptyCart')}<br><small>${t('emptyCartH')}</small></div></div>`;
+  return head+`<div class="wrap"><div class="card"><div class="h">${esc(S.cart.shopName)}</div>
+  ${its.map(i=>`<div class="line"><span style="flex:1">${esc(i.p.name)}</span><div class="step"><button onclick="add2('${i.p.id}')">+</button><b>${i.q}</b><button onclick="dec('${i.p.id}')">−</button></div><b style="min-width:60px;text-align:end">${money(i.q*i.p.price_usd)}</b></div>`).join('')}
+  <div class="line"><span>${t('sub')}</span><span>${money(cartTotal())}</span></div><div class="line"><span>${t('fee')}</span><span>${money(0)}</span></div>
+  <div class="line tot"><span>${t('total')}</span><span>${money(cartTotal())}</span></div>
+  <button class="lang" style="color:var(--r);margin-top:6px" onclick="clearCart()">${t('clear')}</button></div>
+  <div class="card"><label>${t('name')}</label><input id="f_name" value="${esc(nm)}"><label>${t('phone')}</label><input id="f_phone" type="tel" dir="ltr" value="${esc(ph)}">
+  <label>${t('addr')}</label><textarea id="f_addr" rows="2"></textarea><label>${t('notes')}</label><input id="f_notes">
+  <label>${t('custom')}</label><textarea id="f_custom" rows="2" placeholder="${t('customH')}"></textarea>
+  <div class="sm" style="margin-top:10px">💵 ${t('pay')}</div>
+  ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+  <button class="btn" ${S.busy?'disabled':''} onclick="placeOrder()">${t('place')} • ${money(cartTotal())}</button></div></div>`;
+}
+function add2(pid){const it=S.cart.items[pid];if(it&&it.q<99){it.q++;render()}}
+const STEPS=['placed','accepted','preparing','ready','picked_up','delivered'];
+function ordersView(){
+  const head=topBar(`<div class="row"><span class="logo">${t('orders')}</span></div>`);
+  const ok=S.done?`<div class="ok">✅ ${t('sent')}</div>`:'';
+  if(!S.orders.length)return head+`<div class="wrap">${ok}<div class="empty"><b>🧾</b>${t('noOrders')}<br><small>${t('noOrdersH')}</small></div></div>`;
+  return head+`<div class="wrap">${ok}`+S.orders.map(o=>{
+    const x=o.status==='cancelled',idx=STEPS.indexOf(o.status);
+    const d=new Date(o.created_at).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{dateStyle:'medium',timeStyle:'short'});
+    return`<div class="card"><div class="row"><b>${esc(o.shops?.name||'')}</b><span class="sp"></span><span class="st ${x?'x':''}">${t(o.status)}</span></div>
+    <div class="sm">${d}</div>
+    ${x?'':`<div class="track">${STEPS.slice(0,5).map((s,i)=>`<i class="${i<=idx?'d':''}"></i>`).join('')}</div>`}
+    <div class="sm" style="margin-top:6px">${(o.order_items||[]).map(i=>`${i.quantity}× ${esc(i.name)}`).join('، ')}</div>
+    <div class="line tot"><span>${t('total')}</span><span>${money(o.total_usd)}</span></div></div>`}).join('')+`</div>`;
+}
+function acctView(){
+  return topBar(`<div class="row"><span class="logo">${t('acct')}</span></div>`)+`<div class="wrap"><div class="card"><div class="h">${esc(S.prof?.full_name||'')}</div><div class="sm" dir="ltr">${esc(S.user.email)}</div>
+  <button class="btn s" onclick="setLang('${S.lang==='ar'?'en':'ar'}')">${t('lang')}</button><button class="btn s" style="color:var(--r);border-color:var(--r)" onclick="logout()">${t('logout')}</button></div></div>`;
+}
+function navView(){
+  const n=cartCount(),v=S.view==='shop'?'home':S.view;
+  const b=(id,ic,l,extra='')=>`<button class="${v===id?'on':''}" onclick="go('${id}')"><span>${ic}</span>${l}${extra}</button>`;
+  return`<div class="nav">${b('home','🏠',t('home'))}${b('cart','🛒',t('cart'),n?`<i class="dot">${n}</i>`:'')}${b('orders','🧾',t('orders'))}${b('acct','👤',t('acct'))}</div>`;
+}
+function render(){
+  const a=$('app');
+  if(!S.user){a.innerHTML=authView();return}
+  if(S.prof&&S.prof.role!=='customer'){a.innerHTML=`<div class="auth"><div class="card"><div class="err" style="font-size:16px">${t('notCust')}</div><button class="btn" onclick="logout()">${t('logout')}</button></div></div>`;return}
+  const keep=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+  const V={home:homeView,shop:shopView,cart:cartView,orders:ordersView,acct:acctView}[S.view]||homeView;
+  a.innerHTML=V()+navView();
+  if(keep==='q'){const e=$('q');if(e){e.focus();e.setSelectionRange(pos,pos)}}
+}
+init();
+</script>
+</body>
+</html>
