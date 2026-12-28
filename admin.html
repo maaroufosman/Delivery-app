@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f0432e">
+<title>لوحة الإدارة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+:root{--brand:#f0432e;--btn:#d1301c;--ink:#231815;--muted:#6f625e;--line:#ebe3e0;--bg:#f8f5f3;--card:#fff;--ok:#17703f;--okbg:#e3f4ea;--warn:#8a5200;--warnbg:#fff0d6;--bad:#b3261e;--badbg:#fdeae7}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #f0432e66;outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:2;padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:8px;padding-block:10px}
+h1{font-size:20px;margin:0;margin-inline-end:auto}
+.ghost{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-weight:600}
+main{padding-bottom:100px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:3px;scrollbar-width:none}
+.chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.top{display:flex;align-items:flex-start;gap:10px}
+.top h2{font-size:18px;line-height:1.35;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.tag{flex:none;border-radius:8px;padding:2px 10px;font-size:14px;font-weight:600;background:#eeeae8}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--badbg);color:var(--bad)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:10px 0 0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;min-width:0;overflow-wrap:anywhere}
+dd a{color:inherit}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{flex:1;min-height:46px;min-width:120px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 14px}
+.btn.main{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.bad{color:var(--bad)}
+.field{display:block;margin-bottom:12px;font-weight:600}
+input,select{width:100%;min-height:48px;border:1px solid #cfc4c0;border-radius:12px;padding:0 14px;background:#fff;font-weight:400}
+.field input{margin-top:4px}
+#search{margin-bottom:12px}
+.empty{text-align:center;color:var(--muted);padding:40px 16px}
+.msg{color:var(--bad);font-weight:500;margin:0 0 12px}
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:2}
+nav button{flex:1;max-width:360px;min-height:60px;background:none;border:0;font-weight:600;color:var(--muted)}
+nav button[aria-current=page]{color:var(--btn);box-shadow:inset 0 3px var(--brand)}
+.count{display:inline-block;min-width:24px;border-radius:12px;background:var(--btn);color:#fff;font-size:14px;padding:0 7px}
+dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32px));color:inherit}
+dialog::backdrop{background:#0008}
+dialog h2{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere}dialog p{margin:0 0 14px}
+#toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+#login{max-width:420px;margin:6vh auto 0}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1 data-t="title"></h1>
+  <button class="ghost" id="refresh" data-t="refresh" hidden></button>
+  <button class="ghost" id="lang"></button>
+  <button class="ghost" id="out" data-t="logout" hidden></button>
+</div></header>
+
+<main class="wrap">
+  <p class="empty" id="loading" data-t="loading"></p>
+
+  <form class="card" id="login" hidden>
+    <label class="field"><span data-t="email"></span><input id="email" type="email" autocomplete="username" dir="ltr" required></label>
+    <label class="field"><span data-t="password"></span><input id="pass" type="password" autocomplete="current-password" dir="ltr" required></label>
+    <p class="msg" id="loginMsg" role="alert" hidden></p>
+    <button class="btn main" id="loginBtn" style="width:100%" data-t="login"></button>
+  </form>
+
+  <section class="card" id="denied" hidden>
+    <h2 id="deniedTitle" style="margin:0 0 6px;font-size:19px"></h2>
+    <p id="deniedText" style="overflow-wrap:anywhere"></p>
+    <button class="btn" id="retry" data-t="retry"></button>
+  </section>
+
+  <section id="shops" hidden>
+    <div class="chips" id="shopChips"></div>
+    <div id="shopList"></div>
+  </section>
+
+  <section id="users" hidden>
+    <input id="search" type="search" autocomplete="off">
+    <div class="chips" id="roleChips"></div>
+    <div id="userList"></div>
+    <button class="btn" id="more" style="width:100%" data-t="more" hidden></button>
+  </section>
+</main>
+
+<nav id="nav" hidden>
+  <button data-tab="shops"><span data-t="shops"></span> <span class="count" id="waitCount" hidden></span></button>
+  <button data-tab="users" data-t="users"></button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <h2 id="dlgTitle"></h2><p id="dlgText"></p>
+  <select id="dlgRole" hidden></select>
+  <p class="msg" id="dlgMsg" role="alert" style="margin-top:12px" hidden></p>
+  <div class="acts"><button class="btn main" id="dlgYes"></button><button class="btn" id="dlgNo" data-t="cancel"></button></div>
+</dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL='https://impkmmgnqmxdbiimjwyb.supabase.co';
+const SUPABASE_KEY='sb_publishable_I-dGUkm2fiGW6AmwulkeOg_BTQDijjk';
+
+const T={
+ar:{title:'لوحة الإدارة',refresh:'تحديث',logout:'خروج',loading:'جارٍ التحميل…',email:'البريد الإلكتروني',password:'كلمة المرور',login:'دخول',retry:'حاول مجدداً',more:'عرض المزيد',shops:'المتاجر',users:'المستخدمون',cancel:'إلغاء',
+waiting:'بانتظار الموافقة',approved:'موافق عليها',stopped:'موقوفة',s_waiting:'بانتظار الموافقة',s_approved:'موافق عليه',s_stopped:'موقوف',
+all:'الكل',customer:'زبون',merchant:'تاجر',driver:'سائق',admin:'مدير',blocked:'محظور',
+owner:'المالك',category:'الفئة',phone:'الهاتف',address:'العنوان',products:'المنتجات',added:'تاريخ الإضافة',joined:'تاريخ التسجيل',open:'الآن',isOpen:'مفتوح',isClosed:'مغلق',shop:'المتجر',active:'توصيلات جارية',noName:'بدون اسم',
+approve:'موافقة',reject:'رفض',stop:'إيقاف المتجر',approveAgain:'إعادة الموافقة',changeRole:'تغيير الدور',block:'حظر',unblock:'إلغاء الحظر',save:'حفظ',
+none_waiting:'لا توجد متاجر بانتظار الموافقة.',none_approved:'لا توجد متاجر موافق عليها بعد.',none_stopped:'لا توجد متاجر موقوفة.',noUsers:'لا يوجد مستخدمون مطابقون.',search:'ابحث بالاسم أو البريد أو الهاتف',
+c_approve:'سيظهر المتجر للزبائن ويمكنهم الطلب منه.',c_reject:'لن يظهر المتجر للزبائن. يمكنك الموافقة عليه لاحقاً.',c_stop:'سيختفي المتجر عن الزبائن ولن تصل إليه طلبات جديدة. الطلبات الحالية لا تُلغى.',
+c_role:'اختر الدور الجديد. يجب أن يحدّث المستخدم الصفحة ليظهر التغيير.',c_block:'لن يتمكن من تسجيل الدخول، وسيتم إيقاف متجره إن وُجد. إذا كان داخل التطبيق الآن فقد يبقى حتى ساعة تقريباً.',c_unblock:'سيتمكن من تسجيل الدخول مجدداً. إذا كان لديه متجر، عليك الموافقة عليه من جديد.',c_active:'تنبيه: لديه توصيلات لم تكتمل:',
+done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف admin.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
+e_net:'لا يوجد اتصال. تحقق من الإنترنت وحاول مجدداً.',e_login:'البريد أو كلمة المرور غير صحيحة.',e_banned:'هذا الحساب محظور.',e_unconfirmed:'لم يتم تأكيد البريد الإلكتروني بعد.',e_other:'حدث خطأ: ',not_admin:'هذا الحساب ليس مديراً.',owner_blocked:'صاحب المتجر محظور. ألغِ الحظر أولاً.',not_found:'غير موجود. حدّث الصفحة.',not_saved:'لم يُحفظ التغيير.',is_admin:'لا يمكن تعديل حساب مدير من هنا.',has_shop:'لديه متجر موافق عليه. أوقف المتجر أولاً.',has_delivery:'لديه توصيلة لم تكتمل. انتظر حتى يسلّمها.',role_not_allowed:'هذا الدور غير مسموح.'},
+en:{title:'Admin',refresh:'Refresh',logout:'Log out',loading:'Loading…',email:'Email',password:'Password',login:'Log in',retry:'Try again',more:'Show more',shops:'Shops',users:'Users',cancel:'Cancel',
+waiting:'Waiting',approved:'Approved',stopped:'Stopped',s_waiting:'Waiting',s_approved:'Approved',s_stopped:'Stopped',
+all:'All',customer:'Customer',merchant:'Merchant',driver:'Driver',admin:'Admin',blocked:'Blocked',
+owner:'Owner',category:'Category',phone:'Phone',address:'Address',products:'Products',added:'Added',joined:'Joined',open:'Right now',isOpen:'Open',isClosed:'Closed',shop:'Shop',active:'Active deliveries',noName:'No name',
+approve:'Approve',reject:'Reject',stop:'Stop shop',approveAgain:'Approve again',changeRole:'Change role',block:'Block',unblock:'Unblock',save:'Save',
+none_waiting:'No shops are waiting for approval.',none_approved:'No approved shops yet.',none_stopped:'No stopped shops.',noUsers:'No matching users.',search:'Search name, email or phone',
+c_approve:'Customers will see this shop and can order from it.',c_reject:'Customers will not see this shop. You can approve it later.',c_stop:'Customers will no longer see this shop, and it gets no new orders. Current orders are not cancelled.',
+c_role:'Choose the new role. The user must reload their page to see the change.',c_block:'They cannot log in, and their shop is stopped if they have one. If they are in the app now, they may stay in for up to about an hour.',c_unblock:'They can log in again. If they have a shop, you need to approve it again.',c_active:'Careful: unfinished deliveries:',
+done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run admin.sql in Supabase, then try again.',errT:'Could not load',
+e_net:'No connection. Check your internet and try again.',e_login:'Wrong email or password.',e_banned:'This account is blocked.',e_unconfirmed:'This email is not confirmed yet.',e_other:'Something went wrong: ',not_admin:'This account is not an admin.',owner_blocked:'The shop owner is blocked. Unblock them first.',not_found:'Not found. Refresh the page.',not_saved:'The change was not saved.',is_admin:'Admin accounts cannot be changed here.',has_shop:'They have an approved shop. Stop the shop first.',has_delivery:'They have an unfinished delivery. Wait until it is delivered.',role_not_allowed:'This role is not allowed.'}};
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let lang=store.get('admin_lang')==='en'?'en':'ar';
+const t=k=>T[lang][k]??k;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let user=null,view='loading',tab='shops',problem=null;
+let shops=[],shopFilter='waiting',users=[],roleFilter='',hasMore=false,userReq=0;
+
+function errText(e){
+  const m=String(e?.message||e||'');
+  if(/^[a-z]+_[a-z_]+$/.test(m)&&T[lang][m])return t(m);
+  if(/fetch|network|load failed/i.test(m))return t('e_net');
+  if(/invalid login/i.test(m))return t('e_login');
+  if(/banned/i.test(m))return t('e_banned');
+  if(/not confirmed/i.test(m))return t('e_unconfirmed');
+  return t('e_other')+m;
+}
+async function rpc(name,args){
+  const {data,error}=await db.rpc(name,args);
+  if(error)throw error;
+  return data;
+}
+function toast(m){$('toast').textContent=m;$('toast').hidden=false;clearTimeout(toast.x);toast.x=setTimeout(()=>$('toast').hidden=true,3000)}
+const date=d=>d?new Date(d).toLocaleDateString(lang==='ar'?'ar-LB-u-nu-latn':'en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+const row=(k,html)=>html?`<dt>${t(k)}</dt><dd>${html}</dd>`:'';
+const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}"><bdi dir="ltr">${esc(p)}</bdi></a>`:'';
+
+function render(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+  document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+  $('lang').textContent=lang==='ar'?'English':'العربية';
+  $('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));
+  $('loading').hidden=view!=='loading';$('login').hidden=view!=='login';$('denied').hidden=view!=='denied';
+  $('out').hidden=!user;$('nav').hidden=$('refresh').hidden=view!=='app';
+  $('shops').hidden=view!=='app'||tab!=='shops';$('users').hidden=view!=='app'||tab!=='users';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(view==='denied'){
+    const m=String(problem?.message||'');
+    const kind=m==='not_admin'?'denied':problem?.code==='PGRST202'?'setup':'err';
+    $('deniedTitle').textContent=t(kind+'T');
+    $('deniedText').textContent=kind==='err'?errText(problem):t(kind+'X').replace('{e}',user?.email||'');
+  }
+  if(view==='app'){renderShops();renderUsers()}
+}
+function chips(el,list,cur){el.innerHTML=list.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}
+
+function renderShops(){
+  const n=s=>shops.filter(x=>x.state===s).length;
+  $('waitCount').hidden=!n('waiting');$('waitCount').textContent=n('waiting');
+  chips($('shopChips'),['waiting','approved','stopped'].map(s=>[s,`${t(s)} (${n(s)})`]),shopFilter);
+  const list=shops.filter(s=>s.state===shopFilter);
+  $('shopList').innerHTML=list.length?list.map(s=>{
+    const cls={waiting:'warn',approved:'ok',stopped:'bad'}[s.state];
+    const b=(act,label,c)=>`<button class="btn ${c}" data-act="${act}" data-id="${esc(s.id)}">${t(label)}</button>`;
+    const acts=s.state==='waiting'?b('approve','approve','main')+b('reject','reject','bad'):s.state==='approved'?b('stop','stop','bad'):b('approve','approveAgain','main');
+    return `<article class="card"><div class="top"><h2><bdi>${esc(s.name||t('noName'))}</bdi></h2><span class="tag ${cls}">${t('s_'+s.state)}</span></div>
+    <dl>${row('owner',[s.owner_name,s.owner_email].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<br>'))}${row('category',esc(s.category))}${row('phone',tel(s.phone))}${s.whatsapp&&s.whatsapp!==s.phone?`<dt>WhatsApp</dt><dd>${tel(s.whatsapp)}</dd>`:''}${row('address',esc(s.address))}${row('products',String(s.products))}${row('added',date(s.created_at))}${s.state==='approved'?row('open',t(s.is_open?'isOpen':'isClosed')):''}</dl>
+    <div class="acts">${acts}</div></article>`}).join(''):`<p class="empty">${t('none_'+shopFilter)}</p>`;
+}
+function renderUsers(){
+  chips($('roleChips'),[['',t('all')],...['customer','merchant','driver','admin'].map(r=>[r,t(r)])],roleFilter);
+  $('more').hidden=!hasMore;
+  $('userList').innerHTML=users.length?users.map(u=>`<article class="card"><div class="top"><h2><bdi>${esc(u.full_name||u.email||t('noName'))}</bdi></h2>${u.blocked?`<span class="tag bad">${t('blocked')}</span>`:''}<span class="tag">${t(u.role)}</span></div>
+    <dl>${row('email',u.email?`<bdi dir="ltr">${esc(u.email)}</bdi>`:'')}${row('phone',tel(u.phone))}${row('shop',esc(u.shop))}${u.active_deliveries?row('active',String(u.active_deliveries)):''}${row('joined',date(u.created_at))}</dl>
+    ${u.role==='admin'?'':`<div class="acts"><button class="btn" data-act="role" data-id="${esc(u.id)}">${t('changeRole')}</button><button class="btn ${u.blocked?'':'bad'}" data-act="${u.blocked?'unblock':'block'}" data-id="${esc(u.id)}">${t(u.blocked?'unblock':'block')}</button></div>`}</article>`).join(''):`<p class="empty">${t('noUsers')}</p>`;
+}
+
+async function loadShops(){shops=await rpc('admin_list_shops')||[]}
+async function loadUsers(add){
+  const my=++userReq;
+  const d=await rpc('admin_list_users',{p_search:$('search').value,p_role:roleFilter,p_offset:add?users.length:0})||[];
+  if(my!==userReq)return;
+  const seen=new Set(users.map(u=>u.id));
+  users=add?users.concat(d.filter(u=>!seen.has(u.id))):d;
+  hasMore=d.length===50;
+}
+async function start(){
+  view='loading';render();
+  try{await loadShops();await loadUsers();view='app'}
+  catch(e){problem=e;view='denied'}
+  if(!user)view='login';
+  render();
+}
+async function reload(quiet){
+  try{await loadShops();await loadUsers();if(view==='app')render()}
+  catch(e){if(!quiet)toast(errText(e))}
+}
+async function usersOnly(add){try{await loadUsers(add);renderUsers()}catch(e){toast(errText(e))}}
+
+let run=null;
+function ask({title,text,yes,role,fn}){
+  $('dlgTitle').textContent=title;$('dlgText').textContent=text;$('dlgYes').textContent=yes;$('dlgMsg').hidden=true;
+  $('dlgRole').hidden=!role;
+  if(role){$('dlgRole').setAttribute('aria-label',t('changeRole'));$('dlgRole').innerHTML=['customer','merchant','driver'].map(r=>`<option value="${r}" ${r===role?'selected':''}>${t(r)}</option>`).join('')}
+  run=fn;$('dlg').showModal();
+}
+$('dlgNo').onclick=()=>$('dlg').close();
+$('dlgYes').onclick=async()=>{
+  $('dlgYes').disabled=true;$('dlgMsg').hidden=true;
+  try{await run();$('dlg').close();toast(t('done'));await reload()}
+  catch(e){$('dlgMsg').textContent=errText(e);$('dlgMsg').hidden=false}
+  $('dlgYes').disabled=false;
+};
+document.querySelector('main').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]');if(!b)return;
+  const {act,id}=b.dataset;
+  if(['approve','reject','stop'].includes(act)){
+    const s=shops.find(x=>String(x.id)===id);if(!s)return;
+    ask({title:s.name||t('noName'),text:t('c_'+act),yes:t(act),fn:()=>rpc('admin_set_shop',{p_shop:id,p_action:act==='approve'?'approve':'stop'})});
+  }else{
+    const u=users.find(x=>x.id===id);if(!u)return;
+    const title=u.full_name||u.email||t('noName');
+    if(act==='role')ask({title,text:t('c_role'),yes:t('save'),role:u.role,fn:()=>rpc('admin_set_role',{p_user:id,p_role:$('dlgRole').value})});
+    else ask({title,text:t('c_'+act)+(act==='block'&&u.active_deliveries?` ${t('c_active')} ${u.active_deliveries}`:''),yes:t(act),fn:()=>rpc('admin_set_blocked',{p_user:id,p_blocked:act==='block'})});
+  }
+});
+$('shopChips').onclick=e=>{const b=e.target.closest('.chip');if(b){shopFilter=b.dataset.v;renderShops()}};
+$('roleChips').onclick=e=>{const b=e.target.closest('.chip');if(b){roleFilter=b.dataset.v;renderUsers();usersOnly()}};
+$('search').oninput=()=>{clearTimeout(usersOnly.x);usersOnly.x=setTimeout(()=>usersOnly(),400)};
+$('more').onclick=async()=>{$('more').disabled=true;await usersOnly(true);$('more').disabled=false};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
+$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('admin_lang',lang);$('loginMsg').hidden=true;render()};
+$('refresh').onclick=async()=>{$('refresh').disabled=true;await reload();$('refresh').disabled=false};
+$('retry').onclick=start;
+$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;shops=[];users=[];$('search').value='';roleFilter='';view='login';render()};
+$('login').onsubmit=async e=>{
+  e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').hidden=true;
+  const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
+  $('loginBtn').disabled=false;
+  if(error){$('loginMsg').textContent=errText(error);$('loginMsg').hidden=false;return}
+  $('pass').value='';user=data.user;start();
+};
+// New shops appear by themselves: check once a minute while the page is on screen
+setInterval(async()=>{
+  if(view!=='app'||document.hidden||$('dlg').open)return;
+  try{await loadShops();if(view==='app'&&!$('dlg').open)renderShops()}catch(e){}
+},60000);
+
+render();
+db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)start();else{view='login';render()}})
+  .catch(()=>{view='login';render()});
+</script>
+</body>
+</html>
