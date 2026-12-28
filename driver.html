@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d1d27">
+<title>Driver</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--pri:#f0432e;--ink:#1d1d27;--bg:#f4f4f6;--mute:#6b6f7a;--ok:#177a45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 'IBM Plex Sans Arabic',system-ui,sans-serif;padding-bottom:90px}
+header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+header b{font-size:20px}
+header button{background:#ffffff22;color:#fff;border:0;border-radius:99px;padding:8px 14px;margin-inline-start:6px}
+button,input,a{font:inherit;cursor:pointer}
+main{max-width:600px;margin:auto;padding:12px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.top,.stop{display:flex;justify-content:space-between;gap:10px}
+.cash{font-size:28px;font-weight:700;direction:ltr}
+.mute{color:var(--mute);font-size:14px}
+.route{border-inline-start:3px dashed #c9cad1;margin:12px 7px;padding-inline-start:18px}
+.stop{position:relative;padding:6px 0;flex-wrap:wrap}
+.stop:before{content:"";position:absolute;inset-inline-start:-27px;top:11px;width:15px;height:15px;border-radius:50%;background:var(--ink)}
+.stop.to:before{background:var(--pri)}
+.stop>div:first-child{flex:1;min-width:150px}
+.acts a{display:inline-block;padding:10px 14px;border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-weight:600}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:18px;margin-top:8px}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.5}
+input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-bottom:10px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e6e6ea}
+nav button{flex:1;border:0;background:none;padding:18px 4px;font-weight:600;color:var(--mute)}
+nav button.on{color:var(--pri);box-shadow:inset 0 3px var(--pri)}
+.empty{text-align:center;color:var(--mute);padding:50px 20px}
+#msg{position:fixed;bottom:80px;left:16px;right:16px;background:var(--ink);color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:3}
+</style>
+</head>
+<body>
+<header><b id="title"></b><span><button id="lang"></button><button id="out" hidden></button></span></header>
+<main id="app"></main>
+<nav id="nav" hidden></nav>
+<div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4"></script>
+<script>
+const sb=supabase.createClient('https://impkmmgnqmxdbiimjwyb.supabase.co','sb_publishable_I-dGUkm2fiGW6AmwulkeOg_BTQDijjk');
+const T={
+ar:{title:'السائق',other:'English',out:'خروج',email:'البريد الإلكتروني',pass:'كلمة المرور',login:'دخول',notDriver:'هذا الحساب ليس حساب سائق.',new:'طلبات جاهزة',mine:'توصيلاتي',done:'السابقة',take:'استلم هذا الطلب',pick:'أخذت الطلب من المحل',deliver:'تم التسليم وقبض المبلغ',confirm:'هل سلّمت الطلب وقبضت المبلغ؟',from:'من',to:'إلى',call:'اتصال',map:'الخريطة',cash:'المبلغ نقداً',empty:'لا يوجد شيء هنا حالياً.',taken:'أخذ سائق آخر هذا الطلب.',err:'حدث خطأ. تحقق من الإنترنت وحاول مجدداً.',bad:'البريد أو كلمة المرور غير صحيحة.',delivered:'تم التسليم',cancelled:'ملغى'},
+en:{title:'Driver',other:'عربي',out:'Log out',email:'Email',pass:'Password',login:'Log in',notDriver:'This is not a driver account.',new:'Ready orders',mine:'My deliveries',done:'History',take:'Take this order',pick:'I picked it up',deliver:'Delivered and cash received',confirm:'Did you hand over the order and get the cash?',from:'From',to:'To',call:'Call',map:'Map',cash:'Cash to collect',empty:'Nothing here right now.',taken:'Another driver took this order.',err:'Something went wrong. Check your internet and try again.',bad:'Wrong email or password.',delivered:'Delivered',cancelled:'Cancelled'}};
+let lang='ar';try{lang=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
+let me=null,role=null,tab='new',orders=[],busy=false,failed=false;
+const $=id=>document.getElementById(id),t=k=>T[lang][k];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function toast(m){$('msg').textContent=m;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',3500)}
+const inTab=(o,k)=>k==='new'?!o.driver_id&&o.status==='ready':o.driver_id===me&&(k==='done')===['delivered','cancelled'].includes(o.status);
+function stop(label,name,phone,addr,lat,lng,cls){
+ const q=lat!=null&&lng!=null?lat+','+lng:addr;
+ return `<div class="stop ${cls}"><div><span class="mute">${label}</span><br><b>${esc(name)}</b><br>${esc(addr)}</div><div class="acts">${phone?`<a href="tel:${esc(phone)}">${t('call')}</a> `:''}${q?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}">${t('map')}</a>`:''}</div></div>`}
+function card(o){
+ const s=o.shops||{},mine=o.driver_id===me,live=mine&&['ready','picked_up'].includes(o.status);
+ const items=(o.order_items||[]).map(i=>esc(i.quantity)+' × '+esc(i.name)).join('<br>');
+ const to=live?stop(t('to'),o.customer_name,o.customer_phone,o.delivery_address,o.delivery_lat,o.delivery_lng,'to'):`<div class="stop to"><div><span class="mute">${t('to')}</span><br>${esc(o.delivery_address)}</div></div>`;
+ let btn='';
+ if(tab==='new')btn=`<button class="btn" data-take="${esc(o.id)}">${t('take')}</button>`;
+ else if(live)btn=o.status==='ready'?`<button class="btn" data-next="${esc(o.id)}">${t('pick')}</button>`:`<button class="btn ok" data-next="${esc(o.id)}" data-ask="1">${t('deliver')}</button>`;
+ return `<div class="card"><div class="top"><div><span class="mute">${t('cash')}</span><div class="cash">$${Number(o.total_usd||0).toFixed(2)}</div></div><span class="mute">${new Date(o.created_at).toLocaleString(lang==='ar'?'ar-LB':'en-GB',{dateStyle:'short',timeStyle:'short'})}${tab==='done'?'<br>'+t(o.status):''}</span></div>
+ <div class="route">${stop(t('from'),s.name,s.phone,s.address,s.lat,s.lng,'')}${to}</div>
+ <div class="mute">${items}${o.custom_order_text?'<br>'+esc(o.custom_order_text):''}${o.notes?'<br>'+esc(o.notes):''}</div>${btn}</div>`}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ $('title').textContent=t('title');$('lang').textContent=t('other');$('out').textContent=t('out');
+ $('out').hidden=!me;$('nav').hidden=role!=='driver';
+ if(!me){$('app').innerHTML=`<form class="card" id="f"><input id="em" type="email" required placeholder="${t('email')}"><input id="pw" type="password" required placeholder="${t('pass')}"><button class="btn">${t('login')}</button></form>`;return}
+ if(role!=='driver'){$('app').innerHTML=`<div class="empty">${role?t('notDriver'):failed?t('err'):'…'}</div>`;return}
+ $('nav').innerHTML=['new','mine','done'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t(k)} (${orders.filter(o=>inTab(o,k)).length})</button>`).join('');
+ const list=orders.filter(o=>inTab(o,tab));
+ $('app').innerHTML=(failed?`<div class="empty">${t('err')}</div>`:'')+(list.map(card).join('')||`<div class="empty">${t('empty')}</div>`)}
+async function load(){
+ if(!me||role!=='driver')return;
+ const {data,error}=await sb.from('orders').select('*,shops(name,phone,address,lat,lng),order_items(name,quantity)').or(`driver_id.eq.${me},and(driver_id.is.null,status.eq.ready)`).order('created_at',{ascending:false}).limit(100);
+ failed=!!error;if(error)console.error(error);else orders=data;render()}
+async function start(user){
+ me=user?user.id:null;role=null;orders=[];failed=false;render();
+ if(!me)return;
+ const {data,error}=await sb.from('profiles').select('role').eq('id',me).single();
+ failed=!!error;role=data?data.role:null;render();load()}
+sb.auth.onAuthStateChange((e,s)=>{const u=s&&s.user;if(e==='INITIAL_SESSION'||(u?u.id:null)!==me)setTimeout(()=>start(u),0)});
+document.addEventListener('submit',async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)toast(t('bad'))});
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='lang'){lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(x){}render()}
+ else if(b.id==='out')await sb.auth.signOut();
+ else if(d.tab){tab=d.tab;render();load()}
+ else if((d.take||d.next)&&!busy){
+  if(d.ask&&!confirm(t('confirm')))return;
+  busy=true;b.disabled=true;
+  const{error}=await sb.rpc(d.take?'driver_take':'driver_advance',{p_order:d.take||d.next});
+  if(error)toast(t(error.message.includes('taken')?'taken':'err'));else if(d.take)tab='mine';
+  await load();busy=false}});
+setInterval(load,15000);
+</script>
+</body>
+</html>
