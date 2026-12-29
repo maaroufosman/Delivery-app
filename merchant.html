@@ -70,7 +70,7 @@ accept:"قبول",reject:"رفض",startprep:"بدء التحضير",markready:"�
 noord:"لا توجد طلبات هنا. ستظهر الطلبات الجديدة تلقائياً.",noprod:"لم تضف منتجات بعد. اضغط «إضافة منتج».",
 addp:"إضافة منتج",pname:"اسم المنتج",price:"السعر (دولار)",desc:"الوصف (اختياري)",photo:"صورة (اختياري)",flav:"النكهات (افصل بفاصلة)",size:"الأحجام (مثال: 330 مل، 1.5 لتر +1)",
 cancel:"إلغاء",instock:"متوفر",outstock:"نفد",del:"حذف",delq:"حذف هذا المنتج؟",rejq:"رفض هذا الطلب؟",saved:"تم الحفظ",uploading:"جاري رفع الصورة…",
-note:"ملاحظة",pay:"الدفع",custom:"طلب خاص",items:"المنتجات",total:"المجموع",call:"اتصال",
+note:"ملاحظة",pay:"الدفع",custom:"طلب خاص",items:"المنتجات",total:"المجموع",call:"اتصال",sub:"المنتجات",fee:"التوصيل",locT:"أين يقع متجرك؟",locAdd:"حدّد موقع المتجر على الخريطة",locOk:"تم تحديد موقع المتجر",locCh:"تغيير",locNeed:"لن تصلك طلبات جديدة قبل تحديد موقع المتجر.",
 cats:{drinks:"مشروبات",snacks:"وجبات خفيفة",dairy:"ألبان",bakery:"مخبوزات",produce:"خضار وفواكه",meat:"لحوم ودجاج",cleaning:"تنظيف",other:"أخرى"},
 shopcats:{supermarket:"سوبرماركت",restaurant:"مطعم",bakery:"مخبز",pharmacy:"صيدلية",other:"أخرى"},lang:"English"},
 en:{
@@ -82,12 +82,12 @@ accept:"Accept",reject:"Reject",startprep:"Start preparing",markready:"Mark read
 noord:"No orders here. New orders appear automatically.",noprod:"No products yet. Tap “Add product”.",
 addp:"Add product",pname:"Product name",price:"Price (USD)",desc:"Description (optional)",photo:"Photo (optional)",flav:"Flavors (separate with commas)",size:"Sizes (e.g. 330 ml, 1.5 L +1)",
 cancel:"Cancel",instock:"In stock",outstock:"Out of stock",del:"Delete",delq:"Delete this product?",rejq:"Reject this order?",saved:"Saved",uploading:"Uploading photo…",
-note:"Note",pay:"Payment",custom:"Custom order",items:"Items",total:"Total",call:"Call",
+note:"Note",pay:"Payment",custom:"Custom order",items:"Items",total:"Total",call:"Call",sub:"Items",fee:"Delivery",locT:"Where is your shop?",locAdd:"Set the shop location on the map",locOk:"Shop location is set",locCh:"Change",locNeed:"You will not get new orders until you set the shop location.",
 cats:{drinks:"Drinks",snacks:"Snacks",dairy:"Dairy",bakery:"Bakery",produce:"Fruits & vegetables",meat:"Meat & chicken",cleaning:"Cleaning",other:"Other"},
 shopcats:{supermarket:"Supermarket",restaurant:"Restaurant",bakery:"Bakery",pharmacy:"Pharmacy",other:"Other"},lang:"العربية"}};
 let lang=(()=>{try{return localStorage.getItem("lang")||"ar"}catch(e){return"ar"}})();
 const t=k=>T[lang][k]||k;
-const S={user:null,shop:null,tab:"orders",f:"placed",orders:[],prods:[],auth:"login",add:false,busy:false,lastNew:-1};
+const S={user:null,shop:null,tab:"orders",f:"placed",orders:[],prods:[],auth:"login",add:false,busy:false,lastNew:-1,loc:null};
 const GROUPS={placed:["placed"],active:["accepted","preparing"],ready:["ready"],done:["picked_up","delivered"],cancelled:["cancelled"]};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -96,14 +96,51 @@ function toast(m,e){const d=document.createElement("div");d.className="toast"+(e
 function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";draw()}
 function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
 
+/* ---------- choose a point on the map (same code in the customer, merchant and admin pages) ---------- */
+const PK={ar:{hint:'حرّك الخريطة حتى يصبح الدبوس فوق المكان الصحيح.',gps:'استخدم موقعي الحالي',save:'حفظ الموقع',cancel:'إلغاء',wait:'جارٍ تحديد موقعك…',off:'تعذّر تحديد موقعك. اسمح بالموقع من إعدادات الهاتف، أو حرّك الخريطة بيدك.',rough:'الموقع تقريبي. حرّك الخريطة لتصحيحه.',nomap:'تعذّر تحميل الخريطة. تحقق من الإنترنت، أو استخدم موقعك الحالي.'},
+en:{hint:'Move the map until the pin is on the right place.',gps:'Use my current location',save:'Save location',cancel:'Cancel',wait:'Finding your location…',off:'Could not find your location. Allow location in your phone settings, or move the map by hand.',rough:'This location is approximate. Move the map to correct it.',nomap:'The map did not load. Check your internet, or use your current location.'}};
+let pkLib;
+function pkLoad(){return pkLib||(pkLib=new Promise((ok,no)=>{const b='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.',c=document.createElement('link'),s=document.createElement('script');
+  c.rel='stylesheet';c.href=b+'css';s.src=b+'js';s.onload=()=>ok(window.L);s.onerror=c.onerror=()=>{pkLib=null;no()};document.head.append(c,s)}))}
+function pickPoint({lang,title,at,center}){return new Promise(done=>{
+  const w=PK[lang]||PK.ar,d=document.createElement('dialog');d.id='pk';d.dir=lang==='en'?'ltr':'rtl';
+  d.innerHTML=`<style>#pk{border:0;padding:0;margin:auto;width:min(560px,100vw);height:min(760px,100dvh);max-width:100vw;max-height:100dvh;background:#fff;color:#1b1f24;font:inherit;font-size:16px}#pk[open]{display:flex;flex-direction:column}#pk::backdrop{background:#0009}#pk h2{font-size:19px;font-weight:700;margin:14px 16px 2px}#pk p{margin:0 16px 10px;font-size:14px;color:#5b6270}#pk p.pke{color:#b3261e;font-weight:600;margin-top:10px;margin-bottom:0}#pk p.pke:empty{display:none}#pk .pkm{flex:1;min-height:160px;position:relative;background:#e8ebee}#pk .pkl{position:absolute;inset:0;z-index:0}#pk svg.pkp{position:absolute;left:50%;top:50%;width:40px;height:48px;transform:translate(-50%,-100%);z-index:1;pointer-events:none}#pk .pkb{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}#pk .pkb button{flex:1;min-height:48px;min-width:120px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#pk .pkb .pkg{flex-basis:100%}#pk .pkb .pks{background:#1b1f24;border-color:#1b1f24;color:#fff}#pk .pkb button:disabled{opacity:.4;cursor:default}</style>
+  <h2></h2><p>${w.hint}</p><div class="pkm"><div class="pkl" dir="ltr"></div><svg class="pkp" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 47C20 47 37 29 37 18A17 17 0 0 0 3 18C3 29 20 47 20 47Z" fill="#e0301e" stroke="#fff" stroke-width="2"/><circle cx="20" cy="18" r="6.5" fill="#fff"/></svg></div>
+  <p class="pke" role="alert"></p><div class="pkb"><button type="button" class="pkg">📍 ${w.gps}</button><button type="button" class="pks">${w.save}</button><button type="button" class="pkc">${w.cancel}</button></div>`;
+  const q=s=>d.querySelector(s),say=m=>q('.pke').textContent=m;
+  let map=null,pos=at||null,out=null,start=at||center||{lat:34.5876071,lng:36.2376019};
+  const ready=()=>{q('.pks').disabled=!pos};
+  q('h2').textContent=title;ready();document.body.append(d);d.showModal();
+  const chosen=()=>{pos=pos||start;ready()};
+  pkLoad().then(L=>{if(!d.open)return;
+    map=L.map(q('.pkl')).setView([start.lat,start.lng],at?17:14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    map.on('dragstart keydown',chosen).on('click',e=>{chosen();map.panTo(e.latlng)});
+  }).catch(()=>say(w.nomap));
+  q('.pkg').onclick=()=>{
+    if(!navigator.geolocation)return say(w.off);
+    q('.pkg').disabled=true;say(w.wait);
+    navigator.geolocation.getCurrentPosition(g=>{q('.pkg').disabled=false;pos=start={lat:g.coords.latitude,lng:g.coords.longitude};if(map)map.setView([pos.lat,pos.lng],17,{animate:false});say(g.coords.accuracy>150?w.rough:'');ready()},
+      ()=>{q('.pkg').disabled=false;say(w.off)},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};
+  q('.pks').onclick=()=>{const c=map?map.getCenter().wrap():pos;out={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6)};d.close()};
+  q('.pkc').onclick=()=>d.close();
+  d.onclose=()=>{if(map)map.remove();d.remove();done(out)};
+})}
+
+async function askPoint(at){
+ const{data}=await sb.from("areas").select("center_lat,center_lng").eq("is_active",true).order("created_at").limit(1);
+ return pickPoint({lang,title:t("locT"),at,center:data&&data[0]&&{lat:data[0].center_lat,lng:data[0].center_lng}})}
 const A={
+async setupLoc(){const p=await askPoint(S.loc);if(p){S.loc=p;$("lb").textContent="✓ "+t("locOk")+" · "+t("locCh")}},
+async shopLoc(){const s=S.shop,p=await askPoint(s.lat!=null?{lat:s.lat,lng:s.lng}:null);if(!p)return;
+ const{error}=await sb.from("shops").update(p).eq("id",s.id);if(error)return toast(error.message,1);Object.assign(s,p);draw();toast(t("saved"))},
 async login(){const{error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(error)toast(error.message,1)},
 async signup(){const n=$("fn").value.trim(),pw=$("pw").value;if(pw.length<6)return toast("Password: 6+ characters",1);
  const{data,error}=await sb.auth.signUp({email:$("em").value.trim(),password:pw,options:{data:{full_name:n,role:"merchant"}}});
  if(error)return toast(error.message,1);if(!data.session){toast(t("check"));S.auth="login";draw()}},
 async out(){await sb.auth.signOut()},
-async saveShop(){const v=id=>$(id).value.trim();if(!v("sn"))return;
- const{error}=await sb.from("shops").insert({owner_id:S.user.id,name:v("sn"),category:$("sc").value,phone:v("sp"),whatsapp:v("sw"),address:v("sa"),is_approved:false});
+async saveShop(){const v=id=>$(id).value.trim();if(!v("sn"))return toast(t("shopname"),1);if(!S.loc)return toast(t("locAdd"),1);
+ const{error}=await sb.from("shops").insert({owner_id:S.user.id,name:v("sn"),category:$("sc").value,phone:v("sp"),whatsapp:v("sw"),address:v("sa"),lat:S.loc.lat,lng:S.loc.lng,is_approved:false});
  if(error)return toast(error.message,1);await load()},
 async toggleOpen(){const{error}=await sb.from("shops").update({is_open:!S.shop.is_open}).eq("id",S.shop.id);if(error)return toast(error.message,1);S.shop.is_open=!S.shop.is_open;draw()},
 async status(id,s){if(s==="cancelled"&&!confirm(t("rejq")))return;const{error}=await sb.from("orders").update({status:s}).eq("id",id);if(error)return toast(error.message,1);await loadOrders()},
@@ -148,7 +185,7 @@ function drawSetup(){const o=Object.entries(t("shopcats")).map(([k,v])=>`<option
  return topbar(t("setup"),`<button class="chip" onclick="A.out()">${t("out")}</button>`)+`<div class="wrap"><div class="card">
  <label>${t("shopname")}</label><input id="sn"><label>${t("cat")}</label><select id="sc">${o}</select>
  <label>${t("phone")}</label><input id="sp" type="tel" dir="ltr"><label>${t("wa")}</label><input id="sw" type="tel" dir="ltr">
- <label>${t("addr")}</label><input id="sa"><div style="height:14px"></div><button class="btn w" onclick="A.saveShop()">${t("save")}</button></div></div>`}
+ <label>${t("addr")}</label><input id="sa"><div style="height:14px"></div><button class="btn w g" id="lb" onclick="A.setupLoc()">${S.loc?"✓ "+t("locOk")+" · "+t("locCh"):"📍 "+t("locAdd")}</button><div style="height:10px"></div><button class="btn w" onclick="A.saveShop()">${t("save")}</button></div></div>`}
 function orderCard(o){const its=(o.order_items||[]).map(i=>`<div class="it"><span>${esc(i.quantity)} × ${esc(i.name)}</span><span>${money(i.price_usd*i.quantity)}</span></div>`).join("");
  const act=o.status==="placed"?`<div class="row"><button class="btn" onclick="A.status('${o.id}','accepted')">${t("accept")}</button><button class="btn d" onclick="A.status('${o.id}','cancelled')">${t("reject")}</button></div>`
   :o.status==="accepted"?`<button class="btn w" onclick="A.status('${o.id}','preparing')">${t("startprep")}</button>`
@@ -160,6 +197,7 @@ function orderCard(o){const its=(o.order_items||[]).map(i=>`<div class="it"><spa
  ${o.customer_phone?`<a href="tel:${esc(o.customer_phone)}" style="color:var(--g);font-weight:700;text-decoration:none">📞 ${esc(o.customer_phone)}</a>`:""}
  ${its||o.custom_order_text?`<div class="items">${its}${o.custom_order_text?`<div><b>${t("custom")}:</b> ${esc(o.custom_order_text)}</div>`:""}</div>`:""}
  ${o.notes?`<div class="sub">${t("note")}: ${esc(o.notes)}</div>`:""}
+ ${Number(o.delivery_fee_usd)?`<div class="it sub"><span>${t("sub")}</span><span>${money(o.subtotal_usd)}</span></div><div class="it sub"><span>${t("fee")}</span><span>${money(o.delivery_fee_usd)}</span></div>`:""}
  <div class="oh" style="margin:6px 0 10px"><span>${t("total")}</span><span class="tot">${money(o.total_usd)}</span></div>${act}</div>`}
 function drawOrders(){const c=s=>S.orders.filter(o=>GROUPS[s].includes(o.status)).length;
  const tabs=["placed","active","ready","done","cancelled","all"].map(s=>`<button class="tab ${S.f===s?"act":""}" onclick="S.f='${s}';draw()">${t(s)}${s==="placed"&&c(s)?`<i>${c(s)}</i>`:""}</button>`).join("");
@@ -176,12 +214,13 @@ function drawProds(){const cs=Object.entries(t("cats")).map(([k,v])=>`<option va
  return form+(S.prods.length?S.prods.map(prodCard).join(""):`<div class="empty">📦<br>${t("noprod")}</div>`)}
 function drawDash(){const s=S.shop,pc=S.orders.filter(o=>o.status==="placed").length;
  return topbar(t("title"),`<button class="chip" onclick="A.out()">${t("out")}</button>`)+`<div class="wrap"><div class="card hero"><div class="nm"><b>${esc(s.name)}</b><div class="sub"><span class="badge ${s.is_approved?"bo":"bw"}">${s.is_approved?t("appr"):t("wait")}</span></div></div>
- <button class="sw ${s.is_open?"on":"off"}" onclick="A.toggleOpen()">${s.is_open?"● "+t("open"):"● "+t("closed")}</button></div>
+ <button class="sw ${s.is_open?"on":"off"}" onclick="A.toggleOpen()">${s.is_open?"● "+t("open"):"● "+t("closed")}</button>
+ <div style="flex-basis:100%">${s.lat==null?`<div class="badge bw" style="display:block;padding:8px 10px;margin-bottom:8px;font-size:13px">${t("locNeed")}</div><button class="btn w" onclick="A.shopLoc()">📍 ${t("locAdd")}</button>`:`<button class="btn s g" onclick="A.shopLoc()">📍 ${t("locOk")} · ${t("locCh")}</button>`}</div></div>
  <div class="tabs nav"><button class="tab ${S.tab==="orders"?"act":""}" onclick="S.tab='orders';draw()">${t("orders")}${pc?`<i>${pc}</i>`:""}</button><button class="tab ${S.tab==="products"?"act":""}" onclick="S.tab='products';draw()">${t("products")}</button></div>
  ${S.tab==="orders"?drawOrders():drawProds()}</div>`}
 function draw(){const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.id&&S.add)return;
  $("app").innerHTML=!S.user?drawAuth():!S.shop?drawSetup():drawDash()}
-sb.auth.onAuthStateChange((ev,ses)=>{S.user=ses?ses.user:null;S.shop=null;if(S.user)setTimeout(load,0);else draw()});
+sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if(!u||!S.user||u.id!==S.user.id)S.loc=null;S.user=u;S.shop=null;if(S.user)setTimeout(load,0);else draw()});
 sb.auth.getSession().then(({data})=>{if(!data.session)draw()});
 setInterval(()=>{if(S.shop&&!document.hidden&&!S.add)loadOrders()},20000);
 setLang(lang);

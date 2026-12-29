@@ -53,6 +53,10 @@ dialog{border:0;border-radius:18px;padding:20px;width:min(420px,calc(100vw - 32p
 dialog::backdrop{background:#0008}
 dialog h2{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere}dialog p{margin:0 0 14px}
 #toast{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:12px;padding:10px 18px;width:max-content;max-width:calc(100vw - 32px);z-index:5}
+fieldset{border:0;padding:0;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
+.field small{display:block;font-weight:400;color:var(--muted)}
+.check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:48px;margin-bottom:12px}.check input{width:24px;min-height:24px;height:24px;accent-color:var(--btn)}
 #login{max-width:420px;margin:6vh auto 0}
 </style>
 </head>
@@ -85,6 +89,11 @@ dialog h2{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere}dialog p{margin:0
     <div id="shopList"></div>
   </section>
 
+  <section id="areas" hidden>
+    <div id="areaList"></div>
+    <button class="btn main" id="addArea" style="width:100%" data-t="addArea"></button>
+  </section>
+
   <section id="users" hidden>
     <input id="search" type="search" autocomplete="off">
     <div class="chips" id="roleChips"></div>
@@ -95,6 +104,7 @@ dialog h2{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere}dialog p{margin:0
 
 <nav id="nav" hidden>
   <button data-tab="shops"><span data-t="shops"></span> <span class="count" id="waitCount" hidden></span></button>
+  <button data-tab="areas" data-t="delivery"></button>
   <button data-tab="users" data-t="users"></button>
 </nav>
 
@@ -104,6 +114,19 @@ dialog h2{margin:0 0 6px;font-size:19px;overflow-wrap:anywhere}dialog p{margin:0
   <p class="msg" id="dlgMsg" role="alert" style="margin-top:12px" hidden></p>
   <div class="acts"><button class="btn main" id="dlgYes"></button><button class="btn" id="dlgNo" data-t="cancel"></button></div>
 </dialog>
+<dialog id="areaDlg" aria-labelledby="areaTitle"><form id="areaForm">
+  <h2 id="areaTitle" style="margin-bottom:14px"></h2>
+  <label class="field"><span data-t="areaName"></span><input id="aName" maxlength="60" required></label>
+  <label class="field"><span data-t="fee"></span><input id="aFee" type="number" inputmode="decimal" min="0" max="1000" step="0.01" dir="ltr" required></label>
+  <div class="two">
+    <label class="field"><span data-t="custKm"></span><input id="aCust" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" dir="ltr" required></label>
+    <label class="field"><span data-t="drvKm"></span><input id="aDrv" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" dir="ltr" required></label>
+  </div>
+  <button type="button" class="btn" id="aCenter" style="width:100%;margin-bottom:12px"></button>
+  <label class="check"><input id="aOn" type="checkbox"><span data-t="areaOn"></span></label>
+  <p class="msg" id="areaMsg" role="alert" hidden></p>
+  <div class="acts"><button class="btn main" id="areaSave" data-t="save"></button><button type="button" class="btn" id="areaNo" data-t="cancel"></button></div>
+</form></dialog>
 <div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -120,7 +143,9 @@ approve:'موافقة',reject:'رفض',stop:'إيقاف المتجر',approveAga
 none_waiting:'لا توجد متاجر بانتظار الموافقة.',none_approved:'لا توجد متاجر موافق عليها بعد.',none_stopped:'لا توجد متاجر موقوفة.',noUsers:'لا يوجد مستخدمون مطابقون.',search:'ابحث بالاسم أو البريد أو الهاتف',
 c_approve:'سيظهر المتجر للزبائن ويمكنهم الطلب منه.',c_reject:'لن يظهر المتجر للزبائن. يمكنك الموافقة عليه لاحقاً.',c_stop:'سيختفي المتجر عن الزبائن ولن تصل إليه طلبات جديدة. الطلبات الحالية لا تُلغى.',
 c_role:'اختر الدور الجديد. يجب أن يحدّث المستخدم الصفحة ليظهر التغيير.',c_block:'لن يتمكن من تسجيل الدخول، وسيتم إيقاف متجره إن وُجد. إذا كان داخل التطبيق الآن فقد يبقى حتى ساعة تقريباً.',c_unblock:'سيتمكن من تسجيل الدخول مجدداً. إذا كان لديه متجر، عليك الموافقة عليه من جديد.',c_active:'تنبيه: لديه توصيلات لم تكتمل:',
-done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف admin.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
+delivery:'التوصيل',addArea:'إضافة منطقة',areaName:'اسم المنطقة',fee:'سعر التوصيل (دولار)',custKm:'أقصى مسافة للزبون (كم)',drvKm:'أقصى مسافة للسائق (كم)',center:'مركز المنطقة',setCenter:'حدّد مركز المنطقة على الخريطة',changeCenter:'تغيير مركز المنطقة',areaOn:'التوصيل يعمل في هذه المنطقة',on:'يعمل',off:'متوقف',edit:'تعديل',del:'حذف',onMap:'عرض على الخريطة',area:'المنطقة',location:'الموقع',noLoc:'غير محدد: لا يمكنه استقبال الطلبات',setLoc:'تحديد الموقع',changeLoc:'تغيير الموقع',km:'كم',areaShops:'المتاجر',
+c_delArea:'ستنتقل متاجر هذه المنطقة إلى أقرب منطقة أخرى، بسعرها ومسافاتها.',bad_area:'تحقق من الاسم والسعر والمسافات.',last_area:'يجب أن تبقى منطقة واحدة على الأقل. يمكنك إيقافها بدلاً من حذفها.',need_location:'حدّد المركز على الخريطة أولاً.',
+done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف delivery.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
 e_net:'لا يوجد اتصال. تحقق من الإنترنت وحاول مجدداً.',e_login:'البريد أو كلمة المرور غير صحيحة.',e_banned:'هذا الحساب محظور.',e_unconfirmed:'لم يتم تأكيد البريد الإلكتروني بعد.',e_other:'حدث خطأ: ',not_admin:'هذا الحساب ليس مديراً.',owner_blocked:'صاحب المتجر محظور. ألغِ الحظر أولاً.',not_found:'غير موجود. حدّث الصفحة.',not_saved:'لم يُحفظ التغيير.',is_admin:'لا يمكن تعديل حساب مدير من هنا.',has_shop:'لديه متجر موافق عليه. أوقف المتجر أولاً.',has_delivery:'لديه توصيلة لم تكتمل. انتظر حتى يسلّمها.',role_not_allowed:'هذا الدور غير مسموح.'},
 en:{title:'Admin',refresh:'Refresh',logout:'Log out',loading:'Loading…',email:'Email',password:'Password',login:'Log in',retry:'Try again',more:'Show more',shops:'Shops',users:'Users',cancel:'Cancel',
 waiting:'Waiting',approved:'Approved',stopped:'Stopped',s_waiting:'Waiting',s_approved:'Approved',s_stopped:'Stopped',
@@ -130,7 +155,9 @@ approve:'Approve',reject:'Reject',stop:'Stop shop',approveAgain:'Approve again',
 none_waiting:'No shops are waiting for approval.',none_approved:'No approved shops yet.',none_stopped:'No stopped shops.',noUsers:'No matching users.',search:'Search name, email or phone',
 c_approve:'Customers will see this shop and can order from it.',c_reject:'Customers will not see this shop. You can approve it later.',c_stop:'Customers will no longer see this shop, and it gets no new orders. Current orders are not cancelled.',
 c_role:'Choose the new role. The user must reload their page to see the change.',c_block:'They cannot log in, and their shop is stopped if they have one. If they are in the app now, they may stay in for up to about an hour.',c_unblock:'They can log in again. If they have a shop, you need to approve it again.',c_active:'Careful: unfinished deliveries:',
-done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run admin.sql in Supabase, then try again.',errT:'Could not load',
+delivery:'Delivery',addArea:'Add an area',areaName:'Area name',fee:'Delivery fee (USD)',custKm:'Max distance, customer (km)',drvKm:'Max distance, driver (km)',center:'Area center',setCenter:'Set the area center on the map',changeCenter:'Change the area center',areaOn:'Delivery is on in this area',on:'On',off:'Off',edit:'Edit',del:'Delete',onMap:'Show on map',area:'Area',location:'Location',noLoc:'Not set: cannot receive orders',setLoc:'Set location',changeLoc:'Change location',km:'km',areaShops:'Shops',
+c_delArea:'Shops in this area move to the nearest other area, with its fee and distances.',bad_area:'Check the name, fee and distances.',last_area:'At least one area must stay. You can switch it off instead.',need_location:'Set the center on the map first.',
+done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run delivery.sql in Supabase, then try again.',errT:'Could not load',
 e_net:'No connection. Check your internet and try again.',e_login:'Wrong email or password.',e_banned:'This account is blocked.',e_unconfirmed:'This email is not confirmed yet.',e_other:'Something went wrong: ',not_admin:'This account is not an admin.',owner_blocked:'The shop owner is blocked. Unblock them first.',not_found:'Not found. Refresh the page.',not_saved:'The change was not saved.',is_admin:'Admin accounts cannot be changed here.',has_shop:'They have an approved shop. Stop the shop first.',has_delivery:'They have an unfinished delivery. Wait until it is delivered.',role_not_allowed:'This role is not allowed.'}};
 
 const $=id=>document.getElementById(id);
@@ -141,7 +168,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,view='loading',tab='shops',problem=null;
-let shops=[],shopFilter='waiting',users=[],roleFilter='',hasMore=false,userReq=0;
+let areas=[],shops=[],shopFilter='waiting',users=[],roleFilter='',hasMore=false,userReq=0;
 
 function errText(e){
   const m=String(e?.message||e||'');
@@ -170,7 +197,7 @@ function render(){
   $('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));
   $('loading').hidden=view!=='loading';$('login').hidden=view!=='login';$('denied').hidden=view!=='denied';
   $('out').hidden=!user;$('nav').hidden=$('refresh').hidden=view!=='app';
-  $('shops').hidden=view!=='app'||tab!=='shops';$('users').hidden=view!=='app'||tab!=='users';
+  $('shops').hidden=view!=='app'||tab!=='shops';$('users').hidden=view!=='app'||tab!=='users';$('areas').hidden=view!=='app'||tab!=='areas';
   document.querySelectorAll('[data-tab]').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   if(view==='denied'){
     const m=String(problem?.message||'');
@@ -178,7 +205,7 @@ function render(){
     $('deniedTitle').textContent=t(kind+'T');
     $('deniedText').textContent=kind==='err'?errText(problem):t(kind+'X').replace('{e}',user?.email||'');
   }
-  if(view==='app'){renderShops();renderUsers()}
+  if(view==='app'){renderShops();renderUsers();renderAreas()}
 }
 function chips(el,list,cur){el.innerHTML=list.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}
 
@@ -192,8 +219,14 @@ function renderShops(){
     const b=(act,label,c)=>`<button class="btn ${c}" data-act="${act}" data-id="${esc(s.id)}">${t(label)}</button>`;
     const acts=s.state==='waiting'?b('approve','approve','main')+b('reject','reject','bad'):s.state==='approved'?b('stop','stop','bad'):b('approve','approveAgain','main');
     return `<article class="card"><div class="top"><h2><bdi>${esc(s.name||t('noName'))}</bdi></h2><span class="tag ${cls}">${t('s_'+s.state)}</span></div>
-    <dl>${row('owner',[s.owner_name,s.owner_email].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<br>'))}${row('category',esc(s.category))}${row('phone',tel(s.phone))}${s.whatsapp&&s.whatsapp!==s.phone?`<dt>WhatsApp</dt><dd>${tel(s.whatsapp)}</dd>`:''}${row('address',esc(s.address))}${row('products',String(s.products))}${row('added',date(s.created_at))}${s.state==='approved'?row('open',t(s.is_open?'isOpen':'isClosed')):''}</dl>
-    <div class="acts">${acts}</div></article>`}).join(''):`<p class="empty">${t('none_'+shopFilter)}</p>`;
+    <dl>${row('owner',[s.owner_name,s.owner_email].filter(Boolean).map(x=>`<bdi>${esc(x)}</bdi>`).join('<br>'))}${row('category',esc(s.category))}${row('phone',tel(s.phone))}${s.whatsapp&&s.whatsapp!==s.phone?`<dt>WhatsApp</dt><dd>${tel(s.whatsapp)}</dd>`:''}${row('address',esc(s.address))}${row('location',s.lat==null?`<span style="color:var(--bad);font-weight:600">${t('noLoc')}</span>`:mapLink(s.lat,s.lng))}${s.area?row('area',`<bdi>${esc(s.area)}</bdi> (${s.area_km} ${t('km')})`):''}${row('products',String(s.products))}${row('added',date(s.created_at))}${s.state==='approved'?row('open',t(s.is_open?'isOpen':'isClosed')):''}</dl>
+    <div class="acts">${acts}${b('shoploc',s.lat==null?'setLoc':'changeLoc','')}</div></article>`}).join(''):`<p class="empty">${t('none_'+shopFilter)}</p>`;
+}
+const mapLink=(a,b)=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${a},${b}">${t('onMap')}</a>`;
+function renderAreas(){
+  $('areaList').innerHTML=areas.map(a=>`<article class="card"><div class="top"><h2><bdi>${esc(a.name)}</bdi></h2><span class="tag ${a.is_active?'ok':'bad'}">${t(a.is_active?'on':'off')}</span></div>
+    <dl>${row('fee',`<b dir="ltr">$${Number(a.fee_usd).toFixed(2)}</b>`)}${row('custKm',`<b>${Number(a.customer_km)}</b>`)}${row('drvKm',`<b>${Number(a.driver_km)}</b>`)}${row('center',mapLink(a.center_lat,a.center_lng))}${row('areaShops',String(a.shops))}</dl>
+    <div class="acts"><button class="btn main" data-act="editArea" data-id="${esc(a.id)}">${t('edit')}</button>${areas.length>1?`<button class="btn bad" data-act="delArea" data-id="${esc(a.id)}">${t('del')}</button>`:''}</div></article>`).join('');
 }
 function renderUsers(){
   chips($('roleChips'),[['',t('all')],...['customer','merchant','driver','admin'].map(r=>[r,t(r)])],roleFilter);
@@ -204,6 +237,7 @@ function renderUsers(){
 }
 
 async function loadShops(){shops=await rpc('admin_list_shops')||[]}
+async function loadAreas(){areas=await rpc('admin_list_areas')||[]}
 async function loadUsers(add){
   const my=++userReq;
   const d=await rpc('admin_list_users',{p_search:$('search').value,p_role:roleFilter,p_offset:add?users.length:0})||[];
@@ -214,16 +248,74 @@ async function loadUsers(add){
 }
 async function start(){
   view='loading';render();
-  try{await loadShops();await loadUsers();view='app'}
+  try{await Promise.all([loadShops(),loadAreas(),loadUsers()]);view='app'}
   catch(e){problem=e;view='denied'}
   if(!user)view='login';
   render();
 }
 async function reload(quiet){
-  try{await loadShops();await loadUsers();if(view==='app')render()}
+  try{await Promise.all([loadShops(),loadAreas(),loadUsers()]);if(view==='app')render()}
   catch(e){if(!quiet)toast(errText(e))}
 }
 async function usersOnly(add){try{await loadUsers(add);renderUsers()}catch(e){toast(errText(e))}}
+
+/* ---------- choose a point on the map (same code in the customer, merchant and admin pages) ---------- */
+const PK={ar:{hint:'حرّك الخريطة حتى يصبح الدبوس فوق المكان الصحيح.',gps:'استخدم موقعي الحالي',save:'حفظ الموقع',cancel:'إلغاء',wait:'جارٍ تحديد موقعك…',off:'تعذّر تحديد موقعك. اسمح بالموقع من إعدادات الهاتف، أو حرّك الخريطة بيدك.',rough:'الموقع تقريبي. حرّك الخريطة لتصحيحه.',nomap:'تعذّر تحميل الخريطة. تحقق من الإنترنت، أو استخدم موقعك الحالي.'},
+en:{hint:'Move the map until the pin is on the right place.',gps:'Use my current location',save:'Save location',cancel:'Cancel',wait:'Finding your location…',off:'Could not find your location. Allow location in your phone settings, or move the map by hand.',rough:'This location is approximate. Move the map to correct it.',nomap:'The map did not load. Check your internet, or use your current location.'}};
+let pkLib;
+function pkLoad(){return pkLib||(pkLib=new Promise((ok,no)=>{const b='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.',c=document.createElement('link'),s=document.createElement('script');
+  c.rel='stylesheet';c.href=b+'css';s.src=b+'js';s.onload=()=>ok(window.L);s.onerror=c.onerror=()=>{pkLib=null;no()};document.head.append(c,s)}))}
+function pickPoint({lang,title,at,center}){return new Promise(done=>{
+  const w=PK[lang]||PK.ar,d=document.createElement('dialog');d.id='pk';d.dir=lang==='en'?'ltr':'rtl';
+  d.innerHTML=`<style>#pk{border:0;padding:0;margin:auto;width:min(560px,100vw);height:min(760px,100dvh);max-width:100vw;max-height:100dvh;background:#fff;color:#1b1f24;font:inherit;font-size:16px}#pk[open]{display:flex;flex-direction:column}#pk::backdrop{background:#0009}#pk h2{font-size:19px;font-weight:700;margin:14px 16px 2px}#pk p{margin:0 16px 10px;font-size:14px;color:#5b6270}#pk p.pke{color:#b3261e;font-weight:600;margin-top:10px;margin-bottom:0}#pk p.pke:empty{display:none}#pk .pkm{flex:1;min-height:160px;position:relative;background:#e8ebee}#pk .pkl{position:absolute;inset:0;z-index:0}#pk svg.pkp{position:absolute;left:50%;top:50%;width:40px;height:48px;transform:translate(-50%,-100%);z-index:1;pointer-events:none}#pk .pkb{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px calc(14px + env(safe-area-inset-bottom))}#pk .pkb button{flex:1;min-height:48px;min-width:120px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#pk .pkb .pkg{flex-basis:100%}#pk .pkb .pks{background:#1b1f24;border-color:#1b1f24;color:#fff}#pk .pkb button:disabled{opacity:.4;cursor:default}</style>
+  <h2></h2><p>${w.hint}</p><div class="pkm"><div class="pkl" dir="ltr"></div><svg class="pkp" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 47C20 47 37 29 37 18A17 17 0 0 0 3 18C3 29 20 47 20 47Z" fill="#e0301e" stroke="#fff" stroke-width="2"/><circle cx="20" cy="18" r="6.5" fill="#fff"/></svg></div>
+  <p class="pke" role="alert"></p><div class="pkb"><button type="button" class="pkg">📍 ${w.gps}</button><button type="button" class="pks">${w.save}</button><button type="button" class="pkc">${w.cancel}</button></div>`;
+  const q=s=>d.querySelector(s),say=m=>q('.pke').textContent=m;
+  let map=null,pos=at||null,out=null,start=at||center||{lat:34.5876071,lng:36.2376019};
+  const ready=()=>{q('.pks').disabled=!pos};
+  q('h2').textContent=title;ready();document.body.append(d);d.showModal();
+  const chosen=()=>{pos=pos||start;ready()};
+  pkLoad().then(L=>{if(!d.open)return;
+    map=L.map(q('.pkl')).setView([start.lat,start.lng],at?17:14);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+    map.on('dragstart keydown',chosen).on('click',e=>{chosen();map.panTo(e.latlng)});
+  }).catch(()=>say(w.nomap));
+  q('.pkg').onclick=()=>{
+    if(!navigator.geolocation)return say(w.off);
+    q('.pkg').disabled=true;say(w.wait);
+    navigator.geolocation.getCurrentPosition(g=>{q('.pkg').disabled=false;pos=start={lat:g.coords.latitude,lng:g.coords.longitude};if(map)map.setView([pos.lat,pos.lng],17,{animate:false});say(g.coords.accuracy>150?w.rough:'');ready()},
+      ()=>{q('.pkg').disabled=false;say(w.off)},{enableHighAccuracy:true,timeout:15000,maximumAge:30000})};
+  q('.pks').onclick=()=>{const c=map?map.getCenter().wrap():pos;out={lat:+c.lat.toFixed(6),lng:+c.lng.toFixed(6)};d.close()};
+  q('.pkc').onclick=()=>d.close();
+  d.onclose=()=>{if(map)map.remove();d.remove();done(out)};
+})}
+
+// Add or edit an area
+let areaId=null,areaPt=null;
+function centerLabel(){$('aCenter').textContent=areaPt?'✓ '+t('changeCenter'):'📍 '+t('setCenter')}
+function editArea(a){
+  areaId=a?a.id:null;areaPt=a?{lat:a.center_lat,lng:a.center_lng}:null;
+  $('areaTitle').textContent=a?a.name:t('addArea');$('aName').value=a?a.name:'';
+  $('aFee').value=a?Number(a.fee_usd):'';$('aCust').value=a?Number(a.customer_km):6;$('aDrv').value=a?Number(a.driver_km):6;
+  $('aOn').checked=a?a.is_active:true;$('areaMsg').hidden=true;centerLabel();$('areaDlg').showModal();
+}
+$('addArea').onclick=()=>editArea();
+$('areaNo').onclick=()=>$('areaDlg').close();
+$('aCenter').onclick=async()=>{const c=areas[0],p=await pickPoint({lang,title:t('center'),at:areaPt,center:c&&{lat:c.center_lat,lng:c.center_lng}});if(p){areaPt=p;centerLabel()}};
+$('areaForm').onsubmit=async e=>{
+  e.preventDefault();$('areaSave').disabled=true;$('areaMsg').hidden=true;
+  try{
+    if(!areaPt)throw new Error('need_location');
+    await rpc('admin_save_area',{p_id:areaId,p_name:$('aName').value,p_lat:areaPt.lat,p_lng:areaPt.lng,p_fee:+$('aFee').value,p_customer_km:+$('aCust').value,p_driver_km:+$('aDrv').value,p_active:$('aOn').checked});
+    $('areaDlg').close();toast(t('done'));await reload();
+  }catch(x){$('areaMsg').textContent=errText(x);$('areaMsg').hidden=false}
+  $('areaSave').disabled=false;
+};
+async function shopLocation(s){
+  const c=areas[0],p=await pickPoint({lang,title:s.name||t('noName'),at:s.lat==null?null:{lat:s.lat,lng:s.lng},center:c&&{lat:c.center_lat,lng:c.center_lng}});
+  if(!p)return;
+  try{await rpc('admin_set_shop_location',{p_shop:s.id,p_lat:p.lat,p_lng:p.lng});toast(t('done'));await reload()}catch(e){toast(errText(e))}
+}
 
 let run=null;
 function ask({title,text,yes,role,fn}){
@@ -242,7 +334,10 @@ $('dlgYes').onclick=async()=>{
 document.querySelector('main').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const {act,id}=b.dataset;
-  if(['approve','reject','stop'].includes(act)){
+  if(act==='shoploc'){const s=shops.find(x=>String(x.id)===id);if(s)shopLocation(s)}
+  else if(act==='editArea'){const a=areas.find(x=>x.id===id);if(a)editArea(a)}
+  else if(act==='delArea'){const a=areas.find(x=>x.id===id);if(a)ask({title:a.name,text:t('c_delArea'),yes:t('del'),fn:()=>rpc('admin_delete_area',{p_id:id})})}
+  else if(['approve','reject','stop'].includes(act)){
     const s=shops.find(x=>String(x.id)===id);if(!s)return;
     ask({title:s.name||t('noName'),text:t('c_'+act),yes:t(act),fn:()=>rpc('admin_set_shop',{p_shop:id,p_action:act==='approve'?'approve':'stop'})});
   }else{
@@ -260,7 +355,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.
 $('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('admin_lang',lang);$('loginMsg').hidden=true;render()};
 $('refresh').onclick=async()=>{$('refresh').disabled=true;await reload();$('refresh').disabled=false};
 $('retry').onclick=start;
-$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;shops=[];users=[];$('search').value='';roleFilter='';view='login';render()};
+$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;shops=[];areas=[];users=[];$('search').value='';roleFilter='';view='login';render()};
 $('login').onsubmit=async e=>{
   e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').hidden=true;
   const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
