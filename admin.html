@@ -23,7 +23,8 @@ header{background:var(--card);border-bottom:1px solid var(--line);position:stick
 header .wrap{display:flex;align-items:center;gap:8px;padding-block:10px}
 h1{font-size:20px;margin:0;margin-inline-end:auto}
 .ghost{background:none;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-weight:600}
-main{padding-bottom:100px}
+html{scroll-padding-bottom:90px}
+main.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 .chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:3px;scrollbar-width:none}
 .chip{flex:none;background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 16px;font-weight:600}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -57,6 +58,13 @@ fieldset{border:0;padding:0;margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
 .field small{display:block;font-weight:400;color:var(--muted)}
 .check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:48px;margin-bottom:12px}.check input{width:24px;min-height:24px;height:24px;accent-color:var(--btn)}
+a.btn{color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.calls .btn{min-width:88px;padding:0 8px;font-size:15px}
+.card.late{border:2px solid var(--bad)}
+.why{background:var(--badbg);color:var(--bad);font-weight:600;border-radius:10px;padding:8px 12px;margin:10px 0 0}
+#alarm{display:block;width:100%;border:0;border-radius:14px;background:var(--bad);color:#fff;font-weight:700;padding:14px 16px;margin-bottom:12px;text-align:start}
+.tools{display:flex;gap:8px;margin-bottom:12px}.tools .btn{min-height:44px;font-size:14px;padding:4px 10px}
+nav button{padding:0 4px}
 #login{max-width:420px;margin:6vh auto 0}
 </style>
 </head>
@@ -84,6 +92,16 @@ fieldset{border:0;padding:0;margin:0}
     <button class="btn" id="retry" data-t="retry"></button>
   </section>
 
+  <button id="alarm" hidden></button>
+
+  <section id="orders" hidden>
+    <div class="tools"><button class="btn" id="sound"></button><button class="btn" id="lateBtn"></button></div>
+    <input id="oSearch" type="search" autocomplete="off" style="margin-bottom:12px">
+    <div class="chips" id="orderChips"></div>
+    <div id="orderList"></div>
+    <button class="btn" id="oMore" style="width:100%" data-t="more" hidden></button>
+  </section>
+
   <section id="shops" hidden>
     <div class="chips" id="shopChips"></div>
     <div id="shopList"></div>
@@ -103,6 +121,7 @@ fieldset{border:0;padding:0;margin:0}
 </main>
 
 <nav id="nav" hidden>
+  <button data-tab="orders"><span data-t="orders"></span> <span class="count" id="lateCount" hidden></span></button>
   <button data-tab="shops"><span data-t="shops"></span> <span class="count" id="waitCount" hidden></span></button>
   <button data-tab="areas" data-t="delivery"></button>
   <button data-tab="users" data-t="users"></button>
@@ -114,6 +133,13 @@ fieldset{border:0;padding:0;margin:0}
   <p class="msg" id="dlgMsg" role="alert" style="margin-top:12px" hidden></p>
   <div class="acts"><button class="btn main" id="dlgYes"></button><button class="btn" id="dlgNo" data-t="cancel"></button></div>
 </dialog>
+<dialog id="lateDlg" aria-labelledby="lateTitle"><form id="lateForm">
+  <h2 id="lateTitle" data-t="lateTitle"></h2><p data-t="lateHelp"></p>
+  <label class="field"><span data-t="lateShop"></span><input id="lShop" type="number" inputmode="numeric" min="1" max="600" step="1" dir="ltr" required></label>
+  <label class="field"><span data-t="lateDriver"></span><input id="lDriver" type="number" inputmode="numeric" min="1" max="600" step="1" dir="ltr" required></label>
+  <p class="msg" id="lateMsg" role="alert" hidden></p>
+  <div class="acts"><button class="btn main" id="lateSave" data-t="save"></button><button type="button" class="btn" id="lateNo" data-t="cancel"></button></div>
+</form></dialog>
 <dialog id="areaDlg" aria-labelledby="areaTitle"><form id="areaForm">
   <h2 id="areaTitle" style="margin-bottom:14px"></h2>
   <label class="field"><span data-t="areaName"></span><input id="aName" maxlength="60" required></label>
@@ -143,9 +169,16 @@ approve:'موافقة',reject:'رفض',stop:'إيقاف المتجر',approveAga
 none_waiting:'لا توجد متاجر بانتظار الموافقة.',none_approved:'لا توجد متاجر موافق عليها بعد.',none_stopped:'لا توجد متاجر موقوفة.',noUsers:'لا يوجد مستخدمون مطابقون.',search:'ابحث بالاسم أو البريد أو الهاتف',
 c_approve:'سيظهر المتجر للزبائن ويمكنهم الطلب منه.',c_reject:'لن يظهر المتجر للزبائن. يمكنك الموافقة عليه لاحقاً.',c_stop:'سيختفي المتجر عن الزبائن ولن تصل إليه طلبات جديدة. الطلبات الحالية لا تُلغى.',
 c_role:'اختر الدور الجديد. يجب أن يحدّث المستخدم الصفحة ليظهر التغيير.',c_block:'لن يتمكن من تسجيل الدخول، وسيتم إيقاف متجره إن وُجد. إذا كان داخل التطبيق الآن فقد يبقى حتى ساعة تقريباً.',c_unblock:'سيتمكن من تسجيل الدخول مجدداً. إذا كان لديه متجر، عليك الموافقة عليه من جديد.',c_active:'تنبيه: لديه توصيلات لم تكتمل:',
+orders:'الطلبات',o_active:'جارية',o_delivered:'مسلّمة',o_cancelled:'ملغاة',oSearch:'ابحث باسم الزبون أو هاتفه أو المتجر أو رقم الطلب',none_o:'لا توجد طلبات هنا.',
+st_placed:'بانتظار المتجر',st_accepted:'قبله المتجر',st_preparing:'قيد التحضير',st_ready:'جاهز',st_picked_up:'في الطريق',st_delivered:'تم التسليم',st_cancelled:'ملغى',
+noDriver:'لا يوجد بعد',items:'المنتجات',custom:'طلب خاص',notes:'ملاحظات',total:'الإجمالي',withFee:'منها التوصيل',time:'وقت الطلب',by:'ألغاه',by_customer:'الزبون',by_shop:'المتجر',by_admin:'الإدارة',
+w_shop:'المتجر لم يرد منذ {n} دقيقة',w_driver:'جاهز بلا سائق منذ {n} دقيقة',cancelOrder:'إلغاء الطلب',release:'إزالة السائق',deliverO:'تم التسليم',back:'رجوع',
+c_cancel:'سيظهر الطلب ملغى عند الزبون والمتجر والسائق. لا يمكن التراجع.',c_picked:'انتبه: السائق استلم الطلب وهو في الطريق. اتصل به أولاً.',c_release:'سيعود الطلب إلى قائمة الطلبات الجاهزة ليأخذه سائق آخر. اتصل بالسائق الحالي أولاً.',c_deliver:'استخدمه فقط إذا تأكدت أن الزبون استلم الطلب ودفع. لا يمكن التراجع.',
+alarm:'⚠️ طلبات متأخرة: {n}. اضغط لعرضها.',soundOn:'🔔 التنبيه الصوتي يعمل',soundOff:'🔕 تشغيل التنبيه الصوتي',soundT:'سيصدر صوت عند تأخر طلب ما دامت هذه الصفحة مفتوحة',lateBtn:'⏱ المتجر {a} د · السائق {b} د',
+lateTitle:'متى يُعتبر الطلب متأخراً؟',lateHelp:'يظهر الطلب بالأحمر بعد هذه المدة. لا يُلغى أي طلب تلقائياً.',lateShop:'المتجر لم يرد (دقائق)',lateDriver:'جاهز ولم يأخذه سائق (دقائق)',bad_minutes:'اكتب عدداً من 1 إلى 600.',order_changed:'تغيّر هذا الطلب قبل قليل. أغلق النافذة وراجع حالته.',
 delivery:'التوصيل',addArea:'إضافة منطقة',areaName:'اسم المنطقة',fee:'سعر التوصيل (دولار)',custKm:'أقصى مسافة للزبون (كم)',drvKm:'أقصى مسافة للسائق (كم)',center:'مركز المنطقة',setCenter:'حدّد مركز المنطقة على الخريطة',changeCenter:'تغيير مركز المنطقة',areaOn:'التوصيل يعمل في هذه المنطقة',on:'يعمل',off:'متوقف',edit:'تعديل',del:'حذف',onMap:'عرض على الخريطة',area:'المنطقة',location:'الموقع',noLoc:'غير محدد: لا يمكنه استقبال الطلبات',setLoc:'تحديد الموقع',changeLoc:'تغيير الموقع',km:'كم',areaShops:'المتاجر',
 c_delArea:'ستنتقل متاجر هذه المنطقة إلى أقرب منطقة أخرى، بسعرها ومسافاتها.',bad_area:'تحقق من الاسم والسعر والمسافات.',last_area:'يجب أن تبقى منطقة واحدة على الأقل. يمكنك إيقافها بدلاً من حذفها.',need_location:'حدّد المركز على الخريطة أولاً.',
-done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف delivery.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
+done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف orders.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
 e_net:'لا يوجد اتصال. تحقق من الإنترنت وحاول مجدداً.',e_login:'البريد أو كلمة المرور غير صحيحة.',e_banned:'هذا الحساب محظور.',e_unconfirmed:'لم يتم تأكيد البريد الإلكتروني بعد.',e_other:'حدث خطأ: ',not_admin:'هذا الحساب ليس مديراً.',owner_blocked:'صاحب المتجر محظور. ألغِ الحظر أولاً.',not_found:'غير موجود. حدّث الصفحة.',not_saved:'لم يُحفظ التغيير.',is_admin:'لا يمكن تعديل حساب مدير من هنا.',has_shop:'لديه متجر موافق عليه. أوقف المتجر أولاً.',has_delivery:'لديه توصيلة لم تكتمل. انتظر حتى يسلّمها.',role_not_allowed:'هذا الدور غير مسموح.'},
 en:{title:'Admin',refresh:'Refresh',logout:'Log out',loading:'Loading…',email:'Email',password:'Password',login:'Log in',retry:'Try again',more:'Show more',shops:'Shops',users:'Users',cancel:'Cancel',
 waiting:'Waiting',approved:'Approved',stopped:'Stopped',s_waiting:'Waiting',s_approved:'Approved',s_stopped:'Stopped',
@@ -155,9 +188,16 @@ approve:'Approve',reject:'Reject',stop:'Stop shop',approveAgain:'Approve again',
 none_waiting:'No shops are waiting for approval.',none_approved:'No approved shops yet.',none_stopped:'No stopped shops.',noUsers:'No matching users.',search:'Search name, email or phone',
 c_approve:'Customers will see this shop and can order from it.',c_reject:'Customers will not see this shop. You can approve it later.',c_stop:'Customers will no longer see this shop, and it gets no new orders. Current orders are not cancelled.',
 c_role:'Choose the new role. The user must reload their page to see the change.',c_block:'They cannot log in, and their shop is stopped if they have one. If they are in the app now, they may stay in for up to about an hour.',c_unblock:'They can log in again. If they have a shop, you need to approve it again.',c_active:'Careful: unfinished deliveries:',
+orders:'Orders',o_active:'Active',o_delivered:'Delivered',o_cancelled:'Cancelled',oSearch:'Search customer, phone, shop or order number',none_o:'No orders here.',
+st_placed:'Waiting for shop',st_accepted:'Accepted',st_preparing:'Preparing',st_ready:'Ready',st_picked_up:'On the way',st_delivered:'Delivered',st_cancelled:'Cancelled',
+noDriver:'None yet',items:'Products',custom:'Special request',notes:'Notes',total:'Total',withFee:'delivery included',time:'Ordered',by:'Cancelled by',by_customer:'Customer',by_shop:'Shop',by_admin:'Admin',
+w_shop:'The shop has not answered for {n} min',w_driver:'Ready without a driver for {n} min',cancelOrder:'Cancel order',release:'Remove driver',deliverO:'Mark delivered',back:'Back',
+c_cancel:'The customer, shop and driver will see this order as cancelled. This cannot be undone.',c_picked:'Careful: the driver has the order and is on the way. Call him first.',c_release:'The order goes back to the ready list so another driver can take it. Call the current driver first.',c_deliver:'Use this only if you are sure the customer received the order and paid. This cannot be undone.',
+alarm:'⚠️ Late orders: {n}. Tap to see them.',soundOn:'🔔 Sound alert is on',soundOff:'🔕 Turn on sound alert',soundT:'You will hear a sound when an order is late, while this page is open',lateBtn:'⏱ Shop {a} min · Driver {b} min',
+lateTitle:'When is an order late?',lateHelp:'The order turns red after this time. Nothing is cancelled automatically.',lateShop:'Shop has not answered (minutes)',lateDriver:'Ready, but no driver took it (minutes)',bad_minutes:'Enter a number from 1 to 600.',order_changed:'This order has just changed. Close this window and check its status.',
 delivery:'Delivery',addArea:'Add an area',areaName:'Area name',fee:'Delivery fee (USD)',custKm:'Max distance, customer (km)',drvKm:'Max distance, driver (km)',center:'Area center',setCenter:'Set the area center on the map',changeCenter:'Change the area center',areaOn:'Delivery is on in this area',on:'On',off:'Off',edit:'Edit',del:'Delete',onMap:'Show on map',area:'Area',location:'Location',noLoc:'Not set: cannot receive orders',setLoc:'Set location',changeLoc:'Change location',km:'km',areaShops:'Shops',
 c_delArea:'Shops in this area move to the nearest other area, with its fee and distances.',bad_area:'Check the name, fee and distances.',last_area:'At least one area must stay. You can switch it off instead.',need_location:'Set the center on the map first.',
-done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run delivery.sql in Supabase, then try again.',errT:'Could not load',
+done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run orders.sql in Supabase, then try again.',errT:'Could not load',
 e_net:'No connection. Check your internet and try again.',e_login:'Wrong email or password.',e_banned:'This account is blocked.',e_unconfirmed:'This email is not confirmed yet.',e_other:'Something went wrong: ',not_admin:'This account is not an admin.',owner_blocked:'The shop owner is blocked. Unblock them first.',not_found:'Not found. Refresh the page.',not_saved:'The change was not saved.',is_admin:'Admin accounts cannot be changed here.',has_shop:'They have an approved shop. Stop the shop first.',has_delivery:'They have an unfinished delivery. Wait until it is delivered.',role_not_allowed:'This role is not allowed.'}};
 
 const $=id=>document.getElementById(id);
@@ -167,7 +207,8 @@ const t=k=>T[lang][k]??k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-let user=null,view='loading',tab='shops',problem=null;
+let user=null,view='loading',tab='orders',problem=null;
+let O={orders:[],late:[],active:0},orderView='active',oMore=false,orderReq=0,knownLate=null;
 let areas=[],shops=[],shopFilter='waiting',users=[],roleFilter='',hasMore=false,userReq=0;
 
 function errText(e){
@@ -191,7 +232,7 @@ const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}"><bdi dir="
 
 function render(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-  document.title=t('title');
+  $('oSearch').placeholder=t('oSearch');$('oSearch').setAttribute('aria-label',t('oSearch'));$('orders').hidden=view!=='app'||tab!=='orders';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('lang').textContent=lang==='ar'?'English':'العربية';
   $('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));
@@ -205,10 +246,34 @@ function render(){
     $('deniedTitle').textContent=t(kind+'T');
     $('deniedText').textContent=kind==='err'?errText(problem):t(kind+'X').replace('{e}',user?.email||'');
   }
-  if(view==='app'){renderShops();renderUsers();renderAreas()}
+  renderAlarm();
+  if(view==='app'){renderOrders();renderShops();renderUsers();renderAreas()}
 }
 function chips(el,list,cur){el.innerHTML=list.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}
 
+const stamp=d=>new Date(d).toLocaleString(lang==='ar'?'ar-LB-u-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const usd=n=>`<bdi dir="ltr">$${Number(n||0).toFixed(2)}</bdi>`;
+function renderAlarm(){
+  const n=view==='app'?O.late.length:0;
+  document.title=(n?`(${n}) `:'')+t('title');
+  $('alarm').hidden=$('lateCount').hidden=!n;$('alarm').textContent=t('alarm').replace('{n}',n);$('lateCount').textContent=n;
+}
+function renderOrders(){
+  $('sound').textContent=t(soundOn?'soundOn':'soundOff');
+  $('lateBtn').textContent=t('lateBtn').replace('{a}',O.late_shop_min??'').replace('{b}',O.late_driver_min??'');
+  chips($('orderChips'),['active','delivered','cancelled'].map(v=>[v,t('o_'+v)+(v==='active'?` (${O.active})`:'')]),orderView);
+  $('oMore').hidden=!oMore;
+  $('orderList').innerHTML=O.orders.length?O.orders.map(o=>{
+    const cls=o.late||o.status==='cancelled'?'bad':o.status==='delivered'?'ok':'warn',open=!['delivered','cancelled'].includes(o.status);
+    const b=(act,label,c)=>`<button class="btn ${c}" data-act="${act}" data-id="${esc(o.id)}">${t(label)}</button>`;
+    const call=(k,p)=>p?`<a class="btn" href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">📞 ${t(k)}</a>`:'';
+    const calls=call('customer',o.customer_phone)+call('shop',o.shop_phone)+call('driver',o.driver_phone);
+    return `<article class="card ${o.late?'late':''}"><div class="top"><h2><bdi dir="ltr">#${esc(String(o.id).slice(0,6))}</bdi> · <bdi>${esc(o.shop_name)}</bdi></h2><span class="tag ${cls}">${t('st_'+o.status)}</span></div>
+    ${o.late?`<p class="why">${t(o.status==='placed'?'w_shop':'w_driver').replace('{n}',o.waiting_min)}</p>`:''}
+    <dl>${row('customer',[o.customer_name?`<bdi>${esc(o.customer_name)}</bdi>`:'',tel(o.customer_phone)].filter(Boolean).join('<br>'))}${row('address',esc(o.delivery_address)+(o.lat!=null?` · ${mapLink(o.lat,o.lng)}`:''))}${row('driver',o.driver_id?`<bdi>${esc(o.driver_name)}</bdi>`:open?t('noDriver'):'')}${row('items',o.items.map(i=>`${esc(i.quantity)} × <bdi>${esc(i.name)}</bdi>`).join('<br>'))}${row('custom',esc(o.custom_order_text))}${row('notes',esc(o.notes))}${row('total',`<b>${usd(o.total_usd)}</b> (${t('withFee')} ${usd(o.delivery_fee_usd)})`)}${row('time',stamp(o.created_at))}${o.cancelled_by?row('by',t('by_'+o.cancelled_by)):''}</dl>
+    ${calls?`<div class="acts calls">${calls}</div>`:''}
+    ${open?`<div class="acts">${o.driver_id?b('deliverO','deliverO','main'):''}${o.driver_id&&o.status==='ready'?b('release','release',''):''}${b('cancelOrder','cancelOrder','bad')}</div>`:''}</article>`}).join(''):`<p class="empty">${t('none_o')}</p>`;
+}
 function renderShops(){
   const n=s=>shops.filter(x=>x.state===s).length;
   $('waitCount').hidden=!n('waiting');$('waitCount').textContent=n('waiting');
@@ -237,6 +302,32 @@ function renderUsers(){
 }
 
 async function loadShops(){shops=await rpc('admin_list_shops')||[]}
+async function loadOrders(add,tick){
+  const my=++orderReq,n=O.orders.length;
+  const d=await rpc('admin_list_orders',{p_view:orderView,p_search:$('oSearch').value,p_offset:add?n:0});
+  if(my!==orderReq)return;
+  if(tick&&n>50)d.orders=O.orders; // a long opened list stays as it is, only the alerts refresh
+  else oMore=d.orders.length===50;
+  if(add){const seen=new Set(O.orders.map(o=>o.id));d.orders=O.orders.concat(d.orders.filter(o=>!seen.has(o.id)))}
+  O=d;
+  // Alert once for every order that has just become late
+  const fresh=O.late.some(id=>!knownLate||!knownLate.has(id));knownLate=new Set(O.late);
+  if(fresh)alertLate();
+}
+async function ordersOnly(add){try{await loadOrders(add);renderAlarm();renderOrders()}catch(e){toast(errText(e))}}
+// Sound works only while this page is open, and browsers need one tap on the page before they allow it
+let soundOn=store.get('admin_sound')==='1',audio=null;
+function wake(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
+function beep(){
+  try{wake();[0,.35,.7].forEach(d=>{const o=audio.createOscillator(),g=audio.createGain(),s=audio.currentTime+d;o.frequency.value=880;g.gain.value=.35;o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.22)})}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([250,120,250])}catch(e){}
+}
+function alertLate(){
+  if(!soundOn)return;beep();
+  // Small pop-up window on computers. Phones do not allow it from a normal page.
+  try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification(t('title'),{body:t('alarm').replace('{n}',O.late.length),tag:'late'})}catch(e){}
+}
+document.addEventListener('click',()=>{if(soundOn)wake()});
 async function loadAreas(){areas=await rpc('admin_list_areas')||[]}
 async function loadUsers(add){
   const my=++userReq;
@@ -248,13 +339,13 @@ async function loadUsers(add){
 }
 async function start(){
   view='loading';render();
-  try{await Promise.all([loadShops(),loadAreas(),loadUsers()]);view='app'}
+  try{await Promise.all([loadOrders(),loadShops(),loadAreas(),loadUsers()]);view='app'}
   catch(e){problem=e;view='denied'}
   if(!user)view='login';
   render();
 }
 async function reload(quiet){
-  try{await Promise.all([loadShops(),loadAreas(),loadUsers()]);if(view==='app')render()}
+  try{await Promise.all([loadOrders(),loadShops(),loadAreas(),loadUsers()]);if(view==='app')render()}
   catch(e){if(!quiet)toast(errText(e))}
 }
 async function usersOnly(add){try{await loadUsers(add);renderUsers()}catch(e){toast(errText(e))}}
@@ -317,8 +408,25 @@ async function shopLocation(s){
   try{await rpc('admin_set_shop_location',{p_shop:s.id,p_lat:p.lat,p_lng:p.lng});toast(t('done'));await reload()}catch(e){toast(errText(e))}
 }
 
+$('sound').onclick=()=>{soundOn=!soundOn;store.set('admin_sound',soundOn?'1':'0');
+  if(soundOn){beep();toast(t('soundT'));try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}}
+  renderOrders()};
+$('alarm').onclick=()=>{tab='orders';orderView='active';$('oSearch').value='';render();scrollTo(0,0);ordersOnly()};
+$('orderChips').onclick=e=>{const b=e.target.closest('.chip');if(b){orderView=b.dataset.v;O.orders=[];renderOrders();ordersOnly()}};
+$('oSearch').oninput=()=>{clearTimeout(ordersOnly.x);ordersOnly.x=setTimeout(()=>ordersOnly(),400)};
+$('oMore').onclick=async()=>{$('oMore').disabled=true;await ordersOnly(true);$('oMore').disabled=false};
+$('lateBtn').onclick=()=>{$('lShop').value=O.late_shop_min;$('lDriver').value=O.late_driver_min;$('lateMsg').hidden=true;$('lateDlg').showModal()};
+$('lateNo').onclick=()=>$('lateDlg').close();
+$('lateForm').onsubmit=async e=>{
+  e.preventDefault();$('lateSave').disabled=true;$('lateMsg').hidden=true;
+  try{await rpc('admin_set_late',{p_shop:+$('lShop').value,p_driver:+$('lDriver').value});$('lateDlg').close();toast(t('done'));await ordersOnly()}
+  catch(x){$('lateMsg').textContent=errText(x);$('lateMsg').hidden=false}
+  $('lateSave').disabled=false;
+};
+
 let run=null;
-function ask({title,text,yes,role,fn}){
+function ask({title,text,yes,role,fn,no}){
+  $('dlgNo').textContent=t(no||'cancel');
   $('dlgTitle').textContent=title;$('dlgText').textContent=text;$('dlgYes').textContent=yes;$('dlgMsg').hidden=true;
   $('dlgRole').hidden=!role;
   if(role){$('dlgRole').setAttribute('aria-label',t('changeRole'));$('dlgRole').innerHTML=['customer','merchant','driver'].map(r=>`<option value="${r}" ${r===role?'selected':''}>${t(r)}</option>`).join('')}
@@ -334,7 +442,10 @@ $('dlgYes').onclick=async()=>{
 document.querySelector('main').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const {act,id}=b.dataset;
-  if(act==='shoploc'){const s=shops.find(x=>String(x.id)===id);if(s)shopLocation(s)}
+  const orderAct={cancelOrder:'cancel',release:'release',deliverO:'deliver'}[act];
+  if(orderAct){const o=O.orders.find(x=>x.id===id);if(!o)return;
+    ask({title:`#${id.slice(0,6)} · ${o.shop_name||''}`,no:'back',yes:t(act),text:(act==='cancelOrder'&&o.status==='picked_up'?t('c_picked')+' ':'')+t('c_'+orderAct),fn:()=>rpc('admin_order_action',{p_order:id,p_action:orderAct})})}
+  else if(act==='shoploc'){const s=shops.find(x=>String(x.id)===id);if(s)shopLocation(s)}
   else if(act==='editArea'){const a=areas.find(x=>x.id===id);if(a)editArea(a)}
   else if(act==='delArea'){const a=areas.find(x=>x.id===id);if(a)ask({title:a.name,text:t('c_delArea'),yes:t('del'),fn:()=>rpc('admin_delete_area',{p_id:id})})}
   else if(['approve','reject','stop'].includes(act)){
@@ -355,7 +466,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.
 $('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('admin_lang',lang);$('loginMsg').hidden=true;render()};
 $('refresh').onclick=async()=>{$('refresh').disabled=true;await reload();$('refresh').disabled=false};
 $('retry').onclick=start;
-$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;shops=[];areas=[];users=[];$('search').value='';roleFilter='';view='login';render()};
+$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;O={orders:[],late:[],active:0};knownLate=null;orderView='active';$('oSearch').value='';shops=[];areas=[];users=[];$('search').value='';roleFilter='';view='login';render()};
 $('login').onsubmit=async e=>{
   e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').hidden=true;
   const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
@@ -363,11 +474,16 @@ $('login').onsubmit=async e=>{
   if(error){$('loginMsg').textContent=errText(error);$('loginMsg').hidden=false;return}
   $('pass').value='';user=data.user;start();
 };
-// New shops appear by themselves: check once a minute while the page is on screen
+// Orders refresh every 20 seconds, new shops every minute. Late orders are checked even when the page is in the background.
+setInterval(async()=>{
+  if(view!=='app')return;
+  try{await loadOrders(false,true);if(view==='app'){renderAlarm();if(!$('dlg').open)renderOrders()}}catch(e){}
+},20000);
 setInterval(async()=>{
   if(view!=='app'||document.hidden||$('dlg').open)return;
   try{await loadShops();if(view==='app'&&!$('dlg').open)renderShops()}catch(e){}
 },60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='app'&&!$('dlg').open)ordersOnly()});
 
 render();
 db.auth.getSession().then(({data})=>{user=data.session?.user||null;if(user)start();else{view='login';render()}})

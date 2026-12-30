@@ -87,6 +87,7 @@ e_shop_unavailable:'المتجر مغلق أو غير متاح حالياً.',e_
 placed:'تم الإرسال',accepted:'تم القبول',preparing:'قيد التحضير',ready:'جاهز',picked_up:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي',
 locAsk:'حدّد موقع التوصيل',locSet:'تم تحديد موقع التوصيل',locGo:'تحديد',locChange:'تغيير',locTitle:'أين نوصل الطلب؟',addrH:'المبنى، الطابق، علامة قريبة…',
 far:'بعيد عنك',noDel:'لا يوجد توصيل',km:'كم',farMsg:'هذا المتجر يبعد {km} كم عن موقعك، والتوصيل حتى {max} كم فقط. يمكنك تصفّح المنتجات، لكن لا يمكنك الطلب.',offMsg:'هذا المتجر لا يستقبل طلبات توصيل حالياً.',retry:'حاول مجدداً',
+cancelO:'إلغاء الطلب',cancelQ:'هل تريد إلغاء هذا الطلب؟',e_too_late:'بدأ المتجر بالعمل على هذا الطلب، فلا يمكن إلغاؤه من هنا. اتصل بالمتجر.',
 e_need_location:'حدّد موقع التوصيل على الخريطة أولاً.',e_too_far:'موقعك بعيد عن هذا المتجر.',e_shop_unplaced:'هذا المتجر لا يستقبل طلبات توصيل حالياً.',e_area_off:'التوصيل متوقف حالياً في هذه المنطقة.',e_fee_changed:'تغيّر سعر التوصيل. راجع الإجمالي الجديد ثم أكّد الطلب.',
 loading:'جارٍ التحميل…',cats:{}},
 en:{app:'Delivery',lang:'عربي',search:'Search shops or products…',all:'All',shops:'Shops',home:'Home',cart:'Cart',orders:'Orders',acct:'Account',
@@ -103,6 +104,7 @@ e_shop_unavailable:'This shop is closed or unavailable.',e_missing_details:'Ente
 placed:'Sent',accepted:'Accepted',preparing:'Preparing',ready:'Ready',picked_up:'On the way',delivered:'Delivered',cancelled:'Cancelled',
 locAsk:'Set your delivery location',locSet:'Delivery location is set',locGo:'Set',locChange:'Change',locTitle:'Where should we deliver?',addrH:'Building, floor, nearby landmark…',
 far:'Too far',noDel:'No delivery',km:'km',farMsg:'This shop is {km} km from you, and it delivers up to {max} km. You can look at the products, but you cannot order.',offMsg:'This shop is not taking delivery orders right now.',retry:'Try again',
+cancelO:'Cancel order',cancelQ:'Do you want to cancel this order?',e_too_late:'This order has already moved on, so it cannot be cancelled here. Please contact the shop.',
 e_need_location:'Set your delivery location on the map first.',e_too_far:'You are too far from this shop.',e_shop_unplaced:'This shop is not taking delivery orders right now.',e_area_off:'Delivery is paused in this area right now.',e_fee_changed:'The delivery fee changed. Check the new total, then place the order.',
 loading:'Loading…',cats:{}}
 };
@@ -229,6 +231,14 @@ async function placeOrder(){
   if(error){const k=Object.keys(I18N.en).find(x=>x.startsWith('e_')&&error.message.includes(x.slice(2)));S.err=t(k||'e_other');await loadDel();return}
   S.cart={shopId:null,shopName:'',items:{}};S.view='orders';render();S.form={f_name:name,f_phone:phone,f_addr:addr};S.done=true;S.view='orders';await loadOrders();
 }
+async function cancelOrder(id){
+  if(S.busy||!confirm(t('cancelQ')))return;
+  S.busy=true;S.err='';render();
+  const{error}=await sb.rpc('customer_cancel',{p_order:id});
+  S.busy=false;S.done=false;
+  if(error)S.err=t(error.message.includes('too_late')?'e_too_late':'e_other');
+  await loadOrders();
+}
 async function auth(){
   const email=$('a_email').value.trim(),pass=$('a_pass').value;S.err='';S.msg='';
   if(!email||pass.length<6){S.err=t('e_other');render();return}
@@ -315,7 +325,7 @@ function add2(pid){const it=S.cart.items[pid];if(it&&it.q<99){it.q++;render()}}
 const STEPS=['placed','accepted','preparing','ready','picked_up','delivered'];
 function ordersView(){
   const head=topBar(`<div class="row"><span class="logo">${t('orders')}</span></div>`);
-  const ok=S.done?`<div class="ok">✅ ${t('sent')}</div>`:'';
+  const ok=(S.done?`<div class="ok">✅ ${t('sent')}</div>`:'')+(S.err?`<div class="warn">${esc(S.err)}</div>`:'');
   if(!S.orders.length)return head+`<div class="wrap">${ok}<div class="empty"><b>🧾</b>${t('noOrders')}<br><small>${t('noOrdersH')}</small></div></div>`;
   return head+`<div class="wrap">${ok}`+S.orders.map(o=>{
     const x=o.status==='cancelled',idx=STEPS.indexOf(o.status);
@@ -324,7 +334,7 @@ function ordersView(){
     <div class="sm">${d}</div>
     ${x?'':`<div class="track">${STEPS.slice(0,5).map((s,i)=>`<i class="${i<=idx?'d':''}"></i>`).join('')}</div>`}
     <div class="sm" style="margin-top:6px">${(o.order_items||[]).map(i=>`${i.quantity}× ${esc(i.name)}`).join('، ')}</div>
-    <div class="line tot"><span>${t('total')}</span><span>${money(o.total_usd)}</span></div></div>`}).join('')+`</div>`;
+    <div class="line tot"><span>${t('total')}</span><span>${money(o.total_usd)}</span></div>${o.status==='placed'?`<button class="btn s" style="color:var(--r);border-color:var(--r)" ${S.busy?'disabled':''} onclick="cancelOrder('${o.id}')">${t('cancelO')}</button>`:''}</div>`}).join('')+`</div>`;
 }
 function acctView(){
   return topBar(`<div class="row"><span class="logo">${t('acct')}</span></div>`)+`<div class="wrap"><div class="card"><div class="h">${esc(S.prof?.full_name||'')}</div><div class="sm" dir="ltr">${esc(S.user.email)}</div>
