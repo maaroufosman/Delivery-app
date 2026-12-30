@@ -313,7 +313,7 @@ function cartView(){
   <div class="line"><span>${t('sub')}</span><span>${money(cartTotal())}</span></div><div class="line"><span>${t('fee')}</span><span>${d.fee_usd==null?'—':money(d.fee_usd)}</span></div>
   <div class="line tot"><span>${t('total')}</span><span>${money(cartTotal()+cartFee())}</span></div>
   <button class="lang" style="color:var(--r);margin-top:6px" onclick="clearCart()">${t('clear')}</button></div>
-  <div class="card"><button class="btn s" style="margin-top:0" onclick="setLoc()">📍 ${S.loc?t('locSet')+' • '+t('locChange'):t('locAsk')}</button>
+  <div class="card">${S.loc?`<div class="row" style="background:var(--gl);color:var(--gd);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700"><span>✓ ${t('locSet')}</span><span class="sp"></span><button style="text-decoration:underline;padding:6px" onclick="setLoc()">${t('locChange')}</button></div>`:''}
   <label>${t('name')}</label><input id="f_name" value="${esc(F.f_name??nm)}"><label>${t('phone')}</label><input id="f_phone" type="tel" dir="ltr" value="${esc(F.f_phone??ph)}">
   <label>${t('addr')}</label><textarea id="f_addr" rows="2" placeholder="${t('addrH')}">${esc(F.f_addr)}</textarea><label>${t('notes')}</label><input id="f_notes" value="${esc(F.f_notes)}">
   <label>${t('custom')}</label><textarea id="f_custom" rows="2" placeholder="${t('customH')}">${esc(F.f_custom)}</textarea>
