@@ -37,7 +37,7 @@ button{cursor:pointer;border:0}
 label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
 input,select,textarea{width:100%;background:#fff;border:1px solid var(--l);border-radius:10px;padding:10px 12px}
 .ord{border-inline-start:5px solid var(--a)}
-.ord.accepted,.ord.preparing{border-color:var(--b)}.ord.ready,.ord.picked_up,.ord.delivered{border-color:var(--g)}.ord.cancelled{border-color:var(--r);opacity:.7}
+.ord.placed{border-color:#e8590c}.ord.accepted,.ord.preparing{border-color:var(--b)}.ord.ready,.ord.picked_up,.ord.delivered{border-color:var(--g)}.ord.cancelled{border-color:var(--r);opacity:.7}
 .oh{display:flex;justify-content:space-between;gap:8px;align-items:center}
 .items{margin:10px 0;border-top:1px dashed var(--l);border-bottom:1px dashed var(--l);padding:8px 0}
 .it{display:flex;justify-content:space-between;padding:2px 0}
@@ -45,6 +45,15 @@ input,select,textarea{width:100%;background:#fff;border:1px solid var(--l);borde
 .p{display:flex;gap:12px}
 .p img,.ph{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--l);flex:none}
 .p .in{flex:1;min-width:0}
+.b_placed{background:#e8590c;color:#fff}.b_accepted,.b_preparing{background:var(--b);color:#fff}.b_ready{background:#0b7a5a;color:#fff}.b_cancelled{background:#fde8e8;color:var(--r)}
+.b_failed{background:var(--r);color:#fff}.ord.failed{border-color:var(--r)}
+.ct{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.ct span{flex:1;min-width:90px;font-weight:600;overflow-wrap:anywhere}.ct a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#eef1f0;color:inherit;text-decoration:none;font-weight:700;font-size:14px}.ct a.w{background:#dcf5e4;color:#0c5c33}
+.llp{display:inline-block;font-weight:600;font-size:13px;opacity:.75}
+#rj{border:0;border-radius:16px;padding:18px;margin:auto;width:min(440px,calc(100vw - 24px));color:inherit}#rj::backdrop{background:#0009}#rj h2{font-size:18px;margin-bottom:8px}#rj label{display:flex;align-items:center;gap:10px;min-height:46px;font-size:16px;margin:0}#rj input[type=radio]{width:22px;height:22px;flex:none;accent-color:var(--r)}#rj .e{color:var(--r);font-weight:600;margin-top:8px}#rj .e:empty{display:none}
+.gh{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:16px 2px 8px}.gh:before{content:"";width:14px;height:14px;border-radius:50%;background:var(--k)}.gh i{font-style:normal;color:var(--m)}
+.pbox{border:1px dashed #b9c6c0;border-radius:12px;padding:12px}.pbox .pv{width:100%;max-height:260px;object-fit:contain;border-radius:10px;background:#f1f4f2;display:block;margin-bottom:10px}.pbox .pn{background:#f1f4f2;border-radius:10px;text-align:center;color:var(--m);padding:26px 10px;margin-bottom:10px}
+.tips{margin-top:10px;font-size:14px}.tips summary{cursor:pointer;font-weight:700;color:var(--gd);padding:8px 0;min-height:40px}.tips ol{margin:0;padding-inline-start:22px;line-height:1.7}.tips p{margin-top:6px;color:var(--m)}
+#pd2{border:0;border-radius:16px;padding:16px;margin:auto;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:inherit}#pd2::backdrop{background:#0009}#pd2 h2{font-size:18px;margin-bottom:12px;overflow-wrap:anywhere}
 .opt{display:inline-block;border-radius:16px;padding:4px 10px;margin:4px 4px 0 0;font-size:12px;font-weight:600;background:var(--gl);color:var(--gd)}
 .opt.x{background:#eee;color:#999;text-decoration:line-through}
 .empty{text-align:center;color:var(--m);padding:36px 12px}
@@ -55,6 +64,9 @@ input,select,textarea{width:100%;background:#fff;border:1px solid var(--l);borde
 .toast.e{background:var(--r)}
 .sheet{background:var(--c);border-radius:14px;padding:14px;margin-bottom:12px;border:2px solid var(--g)}
 </style>
+<link rel="manifest" href="/shop.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
 </head>
 <body>
 <div id="app"></div>
@@ -70,7 +82,10 @@ accept:"قبول",reject:"رفض",startprep:"بدء التحضير",markready:"�
 noord:"لا توجد طلبات هنا. ستظهر الطلبات الجديدة تلقائياً.",noprod:"لم تضف منتجات بعد. اضغط «إضافة منتج».",
 addp:"إضافة منتج",pname:"اسم المنتج",price:"السعر (دولار)",desc:"الوصف (اختياري)",photo:"صورة (اختياري)",flav:"النكهات (افصل بفاصلة)",size:"الأحجام (مثال: 330 مل، 1.5 لتر +1)",
 cancel:"إلغاء",instock:"متوفر",outstock:"نفد",del:"حذف",delq:"حذف هذا المنتج؟",rejq:"رفض هذا الطلب؟",saved:"تم الحفظ",uploading:"جاري رفع الصورة…",
-note:"ملاحظة",pay:"الدفع",custom:"طلب خاص",items:"المنتجات",total:"المجموع",call:"اتصال",sub:"المنتجات",fee:"التوصيل",locT:"أين يقع متجرك؟",locAdd:"حدّد موقع المتجر على الخريطة",locOk:"تم تحديد موقع المتجر",locCh:"تغيير",locNeed:"لن تصلك طلبات جديدة قبل تحديد موقع المتجر.",
+note:"ملاحظة",pay:"الدفع",custom:"طلب خاص",items:"المنتجات",total:"المجموع",call:"اتصال",r_unavailable:"أحد المنتجات غير متوفر",r_busy:"المتجر مشغول حالياً",r_closing:"المتجر سيغلق قريباً",r_other:"سبب آخر",f_no_answer:"الزبون لم يرد",f_refused:"الزبون رفض الاستلام",f_wrong_address:"العنوان غير صحيح",failed:"لم يتم التسليم",g_fail:"لم يتم تسليمها",failNote:"الإدارة ستقرر: محاولة جديدة أو إعادة المنتجات إليك.",rejT:"لماذا ترفض هذا الطلب؟",rejNote:"اكتب السبب باختصار",rejHelp:"سيرى الزبون هذا السبب.",rejPick:"اختر سبباً.",rejWrite:"اكتب السبب.",back:"رجوع",rejBy:"سبب الرفض",waB:"واتساب",cust:"الزبون",drv:"السائق",live:"الطلبات الحالية",g_new:"طلبات جديدة",g_prog:"قيد التحضير",g_ready:"جاهزة للسائق",drvRes:"حجز سائق هذا الطلب",sound:"صوت الطلبات",
+photoBtn:"الصورة",addPhoto:"إضافة صورة",camera:"الكاميرا",gallery:"معرض الصور",remove:"إزالة",savePhoto:"حفظ الصورة",working:"جارٍ تجهيز الصورة…",badPhoto:"تعذّر فتح هذه الصورة. جرّب صورة أخرى (JPG أو PNG).",noPhoto:"لا توجد صورة",tips:"كيف ألتقط صورة جيدة؟",
+tipList:["صوّر قرب نافذة في ضوء النهار، ولا تستخدم الفلاش.","ضع المنتج على خلفية بسيطة ونظيفة بلون واحد.","اقترب حتى يملأ المنتج معظم الصورة، واتركه في الوسط.","امسح عدسة الهاتف وثبّت يدك حتى لا تكون الصورة ضبابية.","صوّر المنتج الحقيقي الذي سيصل إلى الزبون."],tipEnd:"تُصغَّر الصورة تلقائياً لتفتح بسرعة عند الزبون.",
+cash:"الحساب",cashWait:"دفعات تنتظر تأكيدك",saysPaid:"يقول إنه دفع لك",got:"استلمت",notGot:"لم أستلم",gotQ:"هل استلمت {a} من {d}؟ لا يمكن التراجع.",notGotQ:"سيعود المبلغ {a} ديناً على {d}. هل تريد المتابعة؟",owedT:"مبالغ لك عند السائقين",owedNone:"لا يوجد مبلغ لك عند أي سائق.",nOrders:"الطلبات",hist:"الدفعات السابقة",histNone:"لا توجد دفعات بعد.",received:"تم الاستلام",rejected:"لم تُستلم",cashNote:"المبلغ هو ثمن المنتجات فقط، من دون رسوم التوصيل.",sub:"المنتجات",fee:"التوصيل",locT:"أين يقع متجرك؟",locAdd:"حدّد موقع المتجر على الخريطة",locOk:"تم تحديد موقع المتجر",locCh:"تغيير",locNeed:"لن تصلك طلبات جديدة قبل تحديد موقع المتجر.",
 cats:{drinks:"مشروبات",snacks:"وجبات خفيفة",dairy:"ألبان",bakery:"مخبوزات",produce:"خضار وفواكه",meat:"لحوم ودجاج",cleaning:"تنظيف",other:"أخرى"},
 shopcats:{supermarket:"سوبرماركت",restaurant:"مطعم",bakery:"مخبز",pharmacy:"صيدلية",other:"أخرى"},lang:"English"},
 en:{
@@ -82,19 +97,98 @@ accept:"Accept",reject:"Reject",startprep:"Start preparing",markready:"Mark read
 noord:"No orders here. New orders appear automatically.",noprod:"No products yet. Tap “Add product”.",
 addp:"Add product",pname:"Product name",price:"Price (USD)",desc:"Description (optional)",photo:"Photo (optional)",flav:"Flavors (separate with commas)",size:"Sizes (e.g. 330 ml, 1.5 L +1)",
 cancel:"Cancel",instock:"In stock",outstock:"Out of stock",del:"Delete",delq:"Delete this product?",rejq:"Reject this order?",saved:"Saved",uploading:"Uploading photo…",
-note:"Note",pay:"Payment",custom:"Custom order",items:"Items",total:"Total",call:"Call",sub:"Items",fee:"Delivery",locT:"Where is your shop?",locAdd:"Set the shop location on the map",locOk:"Shop location is set",locCh:"Change",locNeed:"You will not get new orders until you set the shop location.",
+note:"Note",pay:"Payment",custom:"Custom order",items:"Items",total:"Total",call:"Call",r_unavailable:"An item is unavailable",r_busy:"The shop is busy",r_closing:"The shop is closing soon",r_other:"Other reason",f_no_answer:"The customer did not answer",f_refused:"The customer refused the order",f_wrong_address:"The address was wrong",failed:"Not delivered",g_fail:"Not delivered",failNote:"The admin will decide: try again, or bring the products back to you.",rejT:"Why are you rejecting this order?",rejNote:"Write the reason in a few words",rejHelp:"The customer will see this reason.",rejPick:"Choose a reason.",rejWrite:"Write the reason.",back:"Back",rejBy:"Rejected because",waB:"WhatsApp",cust:"Customer",drv:"Driver",live:"Current orders",g_new:"New orders",g_prog:"In progress",g_ready:"Ready for the driver",drvRes:"A driver has reserved this order",sound:"Order sound",
+photoBtn:"Photo",addPhoto:"Add photo",camera:"Camera",gallery:"Gallery",remove:"Remove",savePhoto:"Save photo",working:"Preparing the photo…",badPhoto:"This photo could not be opened. Try another one (JPG or PNG).",noPhoto:"No photo",tips:"How do I take a good photo?",
+tipList:["Take it near a window in daylight, without flash.","Put the product on a simple, clean background in one color.","Get close so the product fills most of the photo, in the middle.","Wipe the phone lens and hold the phone still, so the photo is not blurry.","Photograph the real product that the customer will receive."],tipEnd:"The photo is made smaller automatically, so it opens fast for customers.",
+cash:"Cash",cashWait:"Payments waiting for you",saysPaid:"says he paid you",got:"Received",notGot:"Not received",gotQ:"Did you receive {a} from {d}? This cannot be undone.",notGotQ:"{a} will be owed by {d} again. Continue?",owedT:"Money drivers owe you",owedNone:"No driver owes you money.",nOrders:"Orders",hist:"Past payments",histNone:"No payments yet.",received:"Received",rejected:"Not received",cashNote:"This is the price of the products only, without delivery fees.",sub:"Items",fee:"Delivery",locT:"Where is your shop?",locAdd:"Set the shop location on the map",locOk:"Shop location is set",locCh:"Change",locNeed:"You will not get new orders until you set the shop location.",
 cats:{drinks:"Drinks",snacks:"Snacks",dairy:"Dairy",bakery:"Bakery",produce:"Fruits & vegetables",meat:"Meat & chicken",cleaning:"Cleaning",other:"Other"},
 shopcats:{supermarket:"Supermarket",restaurant:"Restaurant",bakery:"Bakery",pharmacy:"Pharmacy",other:"Other"},lang:"العربية"}};
 let lang=(()=>{try{return localStorage.getItem("lang")||"ar"}catch(e){return"ar"}})();
 const t=k=>T[lang][k]||k;
-const S={user:null,shop:null,tab:"orders",f:"placed",orders:[],prods:[],auth:"login",add:false,busy:false,lastNew:-1,loc:null};
-const GROUPS={placed:["placed"],active:["accepted","preparing"],ready:["ready"],done:["picked_up","delivered"],cancelled:["cancelled"]};
+const S={user:null,shop:null,tab:"orders",f:"live",cash:null,sig:"",orders:[],prods:[],auth:"login",add:false,busy:false,ph:null,rate:null,drivers:{},loc:null};
+const GROUPS={live:["placed","accepted","preparing","ready","failed"],done:["picked_up","delivered"],cancelled:["cancelled"]};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
 const money=n=>"$"+Number(n||0).toFixed(2);
+/* ---------- LL prices, call and WhatsApp (same code in all pages) ---------- */
+const ll=(usd,rate)=>Number(rate)?(Math.round(Number(usd||0)*Number(rate)/1000)*1000).toLocaleString('en-US')+(document.documentElement.lang==='en'?' LL':' ل.ل.'):'';
+const dig=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d+]/g,'');
+// Lebanese numbers are often written without the country code: 03 123 456 becomes 961 3 123 456
+function waNum(p){let d=dig(p),intl=/^(\+|00)/.test(d);d=d.replace(/\D/g,'').replace(/^00/,'');if(!intl&&!/^961\d{7,8}$/.test(d)){d=d.replace(/^0/,'');if(d.length===7||d.length===8)d='961'+d}return d.length>=10&&d.length<=15?d:''}
+function contact(label,phone,wa,words,id){const n=waNum(wa||phone),T=dig(phone);if(!T&&!n)return'';
+  return`<div class="ct"><span>${label}</span>${T?`<a href="tel:${T}">📞 ${words[0]}</a>`:''}${n?`<a class="w" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('#'+String(id).slice(0,6)+' ')}">💬 ${words[1]}</a>`:''}</div>`}
+const two=(n,r=S.rate)=>`<bdi dir="ltr">${money(n)}</bdi>${Number(r)?` <span class="llp"><bdi>${ll(n,r)}</bdi></span>`:""}`;
+const llx=n=>n==null?"":`<div class="llp"><bdi>${ll(n,1)}</bdi></div>`;
 function toast(m,e){const d=document.createElement("div");d.className="toast"+(e?" e":"");d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),e?6000:2200)}
 function setLang(l){lang=l;try{localStorage.setItem("lang",l)}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==="ar"?"rtl":"ltr";draw()}
-function beep(){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator();o.frequency.value=880;o.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},350)}catch(e){}}
+/* ---------- new-order sound (same code in the merchant and admin pages) ----------
+   Repeats until someone opens the order or presses Stop. Works only while the page is open and the screen is on.
+   The settings and the chosen sound file stay on this phone. */
+const RGT={ar:{newO:'🔔 طلب جديد!',show:'عرض الطلب',stop:'إيقاف الصوت',unlock:'🔇 اضغط هنا لتفعيل صوت الطلبات الجديدة',title:'صوت الطلبات الجديدة',on:'تشغيل الصوت عند وصول طلب جديد',bell:'جرس',phone:'رنين هاتف',siren:'إنذار قوي',file:'ملف من هاتفي',pick:'اختر ملفاً صوتياً',vol:'مستوى الصوت',test:'▶ تجربة',testStop:'■ إيقاف',close:'تم',note:'يعمل الصوت فقط عندما تكون هذه الصفحة مفتوحة والشاشة مضاءة. ارفع صوت الهاتف، وعلى iPhone ألغِ الوضع الصامت.',big:'الملف كبير. اختر ملفاً أصغر من 3 ميغابايت.',bad:'لا يمكن تشغيل هذا الملف. جرّب ملف MP3.',none:'لم تختر ملفاً بعد.'},
+en:{newO:'🔔 New order!',show:'Show order',stop:'Stop sound',unlock:'🔇 Tap here to turn on the new order sound',title:'New order sound',on:'Play a sound when a new order arrives',bell:'Bell',phone:'Phone ring',siren:'Loud alarm',file:'File from my phone',pick:'Choose a sound file',vol:'Volume',test:'▶ Test',testStop:'■ Stop',close:'Done',note:'The sound works only while this page is open and the screen is on. Turn up the phone volume. On iPhone, switch off silent mode.',big:'This file is too big. Choose one under 3 MB.',bad:'This file cannot be played. Try an MP3 file.',none:'You have not chosen a file yet.'}};
+function makeRing(page,getLang,onShow){
+  const w=k=>(RGT[getLang()]||RGT.ar)[k],read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const cfg={on:true,tone:'bell',vol:.9,name:'',...read('ring_'+page,{})};let seen=read('ring_seen_'+page,[]);
+  let ctx=null,out=null,timer=null,src=null,nodes=[],buf=null,ids=[],ringing=false,testing=false,active=false;
+  const save=()=>write('ring_'+page,{on:cfg.on,tone:cfg.tone,vol:cfg.vol,name:cfg.name});
+  const disk=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('ring',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>no(q.error);
+    q.onsuccess=()=>{const tx=q.result.transaction('f',mode),r=fn(tx.objectStore('f'));tx.oncomplete=()=>{q.result.close();ok(r.result)};tx.onerror=()=>{q.result.close();no(tx.error)}}});
+  const ready=()=>!!ctx&&ctx.state==='running';
+  async function loadFile(){if(buf||!ctx)return buf;try{const d=await disk('readonly',s=>s.get(page));if(d)buf=await ctx.decodeAudioData(d.slice(0))}catch(e){buf=null}return buf}
+  async function wake(){
+    try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();const c=ctx.createDynamicsCompressor();out.connect(c);c.connect(ctx.destination);ctx.onstatechange=()=>{if(ready()&&ringing&&!timer&&!src)sound();bar()}}
+      if(ctx.state!=='running')await ctx.resume()}catch(e){}
+    if(ready()&&ringing&&!timer&&!src)sound();bar();
+  }
+  function note(f,at,len,type='triangle',to){const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.linearRampToValueAtTime(to,s+len);
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.9,s+.015);if(type==='triangle')g.gain.exponentialRampToValueAtTime(.01,s+len);else{g.gain.setValueAtTime(.9,s+len-.03);g.gain.linearRampToValueAtTime(0,s+len)}
+    o.connect(g);g.connect(out);o.start(s);o.stop(s+len+.02);nodes.push(o);o.onended=()=>{nodes=nodes.filter(n=>n!==o)}}
+  const tones={bell(){[[1319,0],[1047,.28],[1319,.9],[1047,1.18]].forEach(([f,a])=>{note(f,a,.8);note(f*2,a,.4)})},
+    phone(){for(let i=0;i<16;i++)note(i%2?1180:940,i*.06,.06,'square');for(let i=0;i<16;i++)note(i%2?1180:940,1.25+i*.06,.06,'square')},
+    siren(){for(let i=0;i<4;i++)note(650,i*.5,.48,'sawtooth',1500)}};
+  async function sound(){
+    hush();if(!ready())return;out.gain.value=cfg.vol;
+    if(cfg.tone==='file'){const mine=timer=setTimeout(()=>{},1e6);const b=await loadFile();if(timer!==mine)return;clearTimeout(mine);timer=null;
+      if(b){src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(out);src.start();return}}
+    const play=tones[cfg.tone]||tones.bell;play();timer=setInterval(play,2700)}
+  function hush(){clearInterval(timer);clearTimeout(timer);timer=null;if(src){try{src.stop()}catch(e){}src=null}nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[]}
+  const b=document.createElement('div');b.id='ringbar';b.hidden=true;b.setAttribute('role','alert');
+  const st=document.createElement('style');st.textContent=`#ringbar{position:fixed;inset:0 0 auto;z-index:60;background:#b3261e;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;box-shadow:0 4px 18px #0005;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}#ringbar[hidden]{display:none}#ringbar.q{background:#231815}#ringbar b{flex:1 1 130px;font-size:17px}#ringbar button{min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#ringbar button.s{background:#ffffff2e;color:#fff}#ringbar button.u{flex:1;background:none;color:#fff}
+#rg{margin:auto;border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:#1b1f24;background:#fff;font:inherit;font-size:16px}#rg::backdrop{background:#0009}#rg h2{margin:0 0 12px;font-size:19px}#rg label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px;font-weight:600}#rg input[type=checkbox],#rg input[type=radio]{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:#b3261e}#rg input[type=range]{flex:1;width:auto;min-height:0;padding:0;border:0;accent-color:#b3261e}#rg .r{display:flex;gap:8px;margin-top:12px}#rg .r button,#rg .f{flex:1;min-height:48px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#rg .f{width:100%}#rg .r .k{background:#1b1f24;color:#fff}#rg p{margin:10px 0 0;font-size:14px;color:#5b6270}#rg .e{color:#b3261e;font-weight:600}#rg .e:empty{display:none}`;
+  document.head.append(st);document.body.append(b);
+  function bar(){
+    const fresh=ids.filter(i=>!seen.includes(i)).length,lock=active&&cfg.on&&!ready();
+    b.hidden=!(ringing||lock);b.className=ringing?'':'q';b.dir=getLang()==='en'?'ltr':'rtl';
+    const html=ringing?`<b>${w('newO')}${fresh>1?` (${fresh})`:''}</b><button data-r="show">${w('show')}</button><button class="s" data-r="stop">${w('stop')}</button>`:lock?`<button class="u" data-r="unlock">${w('unlock')}</button>`:'';
+    if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+  }
+  function check(){const want=active&&cfg.on&&ids.some(i=>!seen.includes(i));
+    if(want&&!ringing){ringing=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}if(!testing)sound()}else if(!want&&ringing){ringing=false;if(!testing)hush()}bar()}
+  function seenAll(){seen=[...new Set([...seen,...ids])].slice(-400);write('ring_seen_'+page,seen);check()}
+  b.onclick=e=>{const r=e.target.dataset.r;if(r==='show'){seenAll();onShow()}else if(r==='stop')seenAll()};
+  addEventListener('pointerup',()=>{if(cfg.on&&active)wake()},true);addEventListener('keyup',()=>{if(cfg.on&&active)wake()},true);
+  function open(extra){
+    const d=document.createElement('dialog');d.id='rg';d.dir=getLang()==='en'?'ltr':'rtl';
+    d.innerHTML=`<h2>${w('title')}</h2><label><input type="checkbox" class="on">${w('on')}</label>${['bell','phone','siren','file'].map(k=>`<label><input type="radio" name="rgt" value="${k}">${w(k)}</label>`).join('')}
+    <button type="button" class="f">🎵 ${w('pick')}</button><input type="file" accept="audio/*" hidden><p class="n" style="overflow-wrap:anywhere"></p><p class="e" role="alert"></p>
+    <label>${w('vol')}<input type="range" class="v" min="10" max="100" step="5"></label>${extra?`<label><input type="checkbox" class="x">${extra.label}</label>`:''}
+    <p>${w('note')}</p><div class="r"><button type="button" class="t"></button><button type="button" class="k">${w('close')}</button></div>`;
+    const q=s=>d.querySelector(s),inp=q('input[type=file]');let stopT;
+    const draw=()=>{q('.on').checked=cfg.on;d.querySelectorAll('[name=rgt]').forEach(r=>r.checked=r.value===cfg.tone);q('.f').hidden=q('.n').hidden=cfg.tone!=='file';q('.n').textContent=cfg.name||w('none');q('.v').value=Math.round(cfg.vol*100);q('.t').textContent=w(testing?'testStop':'test')};
+    const end=()=>{clearTimeout(stopT);if(!testing)return;testing=false;hush();if(ringing)sound();draw()};
+    const test=async()=>{testing=true;draw();await wake();sound();clearTimeout(stopT);stopT=setTimeout(end,6000)};
+    q('.on').onchange=e=>{cfg.on=e.target.checked;save();check();if(cfg.on)wake()};
+    d.querySelectorAll('[name=rgt]').forEach(r=>r.onchange=()=>{cfg.tone=r.value;save();q('.e').textContent='';draw();if(r.value!=='file'||cfg.name)test();else end()});
+    q('.v').oninput=e=>{cfg.vol=e.target.value/100;save();if(out)out.gain.value=cfg.vol};
+    q('.t').onclick=()=>testing?end():test();q('.f').onclick=()=>inp.click();q('.k').onclick=()=>d.close();
+    inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;q('.e').textContent='';if(f.size>3*1024*1024){q('.e').textContent=w('big');return}
+      await wake();try{const data=await f.arrayBuffer(),b2=await ctx.decodeAudioData(data.slice(0));await disk('readwrite',s=>s.put(data,page));buf=b2;cfg.name=f.name;save();draw();test()}catch(e){q('.e').textContent=w('bad')}};
+    if(extra){q('.x').checked=extra.get();q('.x').onchange=e=>extra.set(e.target.checked)}
+    d.onclose=()=>{end();d.remove()};draw();document.body.append(d);d.showModal();
+  }
+  return{open,seenAll,refresh:bar,update(list,on){ids=list;active=on;check()},isOn:()=>cfg.on,state:()=>({ringing,playing:!!(timer||src),ready:ready(),cfg})};
+}
+
 
 /* ---------- choose a point on the map (same code in the customer, merchant and admin pages) ---------- */
 const PK={ar:{hint:'حرّك الخريطة حتى يصبح الدبوس فوق المكان الصحيح.',gps:'استخدم موقعي الحالي',save:'حفظ الموقع',cancel:'إلغاء',wait:'جارٍ تحديد موقعك…',off:'تعذّر تحديد موقعك. اسمح بالموقع من إعدادات الهاتف، أو حرّك الخريطة بيدك.',rough:'الموقع تقريبي. حرّك الخريطة لتصحيحه.',nomap:'تعذّر تحميل الخريطة. تحقق من الإنترنت، أو استخدم موقعك الحالي.'},
@@ -130,7 +224,100 @@ function pickPoint({lang,title,at,center}){return new Promise(done=>{
 async function askPoint(at){
  const{data}=await sb.from("areas").select("center_lat,center_lng").eq("is_active",true).order("created_at").limit(1);
  return pickPoint({lang,title:t("locT"),at,center:data&&data[0]&&{lat:data[0].center_lat,lng:data[0].center_lng}})}
+// Opens the new orders when the merchant taps "Show order" on the alert
+const ring=makeRing("shop",()=>lang,()=>{S.tab="orders";S.f="live";draw();window.scrollTo({top:0});const c=document.querySelector(".ord.placed");if(c)c.scrollIntoView({block:"center"})});
+const ringNow=()=>ring.update(S.orders.filter(o=>o.status==="placed").map(o=>o.id),!!S.shop);
+
+/* ---------- phone notifications when the page is closed (same code in the merchant and admin pages) ---------- */
+const PNT={ar:{btn:'📲 إشعارات الهاتف',title:'إشعارات الهاتف',why:'تصلك رسالة على هذا الهاتف عند كل طلب جديد، حتى لو كانت الصفحة مغلقة والشاشة مطفأة. الصوت هو صوت الإشعارات في هاتفك.',isOn:'✓ الإشعارات تعمل على هذا الهاتف',isOff:'الإشعارات متوقفة على هذا الهاتف',on:'تشغيل الإشعارات',off:'إيقاف الإشعارات',test:'إرسال إشعار تجريبي',sent:'أُرسل الإشعار. أغلق الصفحة أو أطفئ الشاشة، وسيصل خلال ثوانٍ. إذا لم يصل خلال دقيقة، تحقق من إعدادات إشعارات المتصفح في الهاتف.',wait:'لحظة…',close:'إغلاق',
+denied:'الإشعارات ممنوعة لهذه الصفحة. اسمح بها من إعدادات المتصفح: الإعدادات ثم إعدادات المواقع ثم الإشعارات. بعدها افتح الصفحة من جديد.',no:'هذا المتصفح لا يدعم الإشعارات. استخدم Chrome على Android، أو Safari على iPhone.',
+ios:'على iPhone، أضف الصفحة إلى الشاشة الرئيسية أولاً:',iosL:['افتح هذه الصفحة في Safari.','اضغط زر المشاركة (المربع مع السهم).','اختر «إضافة إلى الشاشة الرئيسية».','افتح التطبيق من الأيقونة الجديدة وسجّل الدخول.','ارجع إلى هنا واضغط «تشغيل الإشعارات».'],setup:'خدمة الإرسال غير جاهزة بعد. يجب إنشاء الدالة push في Supabase أولاً.',err:'لم ينجح الأمر. تحقق من الإنترنت وحاول مجدداً.'},
+en:{btn:'📲 Phone notifications',title:'Phone notifications',why:'You get a message on this phone for each new order, even when the page is closed and the screen is off. It uses your phone\'s own notification sound.',isOn:'✓ Notifications are on for this phone',isOff:'Notifications are off on this phone',on:'Turn on notifications',off:'Turn off notifications',test:'Send a test notification',sent:'Sent. Close the page or turn off the screen, and it should arrive in a few seconds. If nothing arrives in a minute, check the browser\'s notification settings on the phone.',wait:'One moment…',close:'Close',
+denied:'Notifications are blocked for this page. Allow them in the browser: Settings, then Site settings, then Notifications. Then open the page again.',no:'This browser does not support notifications. Use Chrome on Android, or Safari on iPhone.',
+ios:'On iPhone, first add this page to the Home Screen:',iosL:['Open this page in Safari.','Tap the Share button (the square with an arrow).','Choose “Add to Home Screen”.','Open the app from the new icon and log in.','Come back here and tap “Turn on notifications”.'],setup:'The sending service is not ready yet. The function named push must first be created in Supabase.',err:'That did not work. Check your internet and try again.'}};
+function makePush(sb,getLang,base,key){
+  const w=k=>(PNT[getLang()]||PNT.ar)[k],can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+  const call=async(n,a)=>{const{data,error}=await sb.rpc(n,a);if(error)throw error;return data};
+  const reg=async()=>{await navigator.serviceWorker.register('/sw.js');return navigator.serviceWorker.ready};
+  const current=async()=>{if(!can)return null;const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null};
+  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const save=s=>{const j=s.toJSON();return call('push_on',{p_endpoint:s.endpoint,p_p256dh:j.keys.p256dh.replace(/=+$/,''),p_auth:j.keys.auth.replace(/=+$/,''),p_lang:getLang()})};
+  const flag=v=>{try{if(v===undefined)return localStorage.getItem('push_user');v?localStorage.setItem('push_user',v):localStorage.removeItem('push_user')}catch(e){return null}};
+  async function serverKey(){let k=await call('push_public_key');
+    if(!k){try{await fetch(base+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{"init":true}'})}catch(e){}k=await call('push_public_key')}
+    if(!k)throw new Error('setup');return k}
+  async function turnOn(uid){
+    const r=await reg(),k=bytes(await serverKey());let s=await r.pushManager.getSubscription();
+    if(s){const old=s.options&&s.options.applicationServerKey;if(!old||b64(old)!==b64(k)){await s.unsubscribe();s=null}}
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+    await save(s);flag(uid);return s}
+  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+  // Before logging out: this phone must stop receiving the orders of this account
+  async function logout(){if(!flag())return;flag('');try{const s=await current();if(s){await Promise.race([call('push_off',{p_endpoint:s.endpoint}),new Promise(r=>setTimeout(r,3000))]);await s.unsubscribe()}}catch(e){}}
+  // On opening the page: keep the registration fresh
+  async function sync(uid){if(!can||!uid||flag()!==uid||Notification.permission!=='granted')return;try{await turnOn(uid)}catch(e){}}
+  async function open(uid){
+    const d=document.createElement('dialog');d.id='pn';d.dir=getLang()==='en'?'ltr':'rtl';
+    d.innerHTML=`<style>#pn{margin:auto;border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:#1b1f24;background:#fff;font:inherit;font-size:16px;line-height:1.55}#pn::backdrop{background:#0009}#pn h2{margin:0 0 8px;font-size:19px}#pn p{margin:0 0 12px}#pn ol{margin:0 0 14px;padding-inline-start:22px}#pn li{margin-bottom:4px}#pn button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#pn button.k{background:#1b1f24;color:#fff}#pn button:disabled{opacity:.5}#pn .m{font-weight:600}#pn .m:empty{display:none}</style><h2>${w('title')}</h2><div class="c"></div><p class="m" role="status"></p><button type="button" class="x">${w('close')}</button>`;
+    const c=d.querySelector('.c'),say=m=>d.querySelector('.m').textContent=m||'';
+    d.querySelector('.x').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+    const act=fn=>async()=>{c.querySelectorAll('button').forEach(b=>b.disabled=true);say(w('wait'));let m='';try{m=await fn()}catch(e){m=w(e.message==='setup'?'setup':'err');console.error(e)}await draw();say(m)};
+    async function draw(){
+      if(!can){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+        c.innerHTML=ios?`<p>${w('ios')}</p><ol>${w('iosL').map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${w('no')}</p>`;return}
+      let s=null;try{s=await current()}catch(e){}
+      const on=!!s&&flag()===uid&&Notification.permission==='granted';
+      c.innerHTML=`<p>${w('why')}</p>`+(Notification.permission==='denied'?`<p style="color:#b3261e;font-weight:600">${w('denied')}</p>`:`<p style="font-weight:700;color:${on?'#17703f':'#8a5200'}">${w(on?'isOn':'isOff')}</p>`+(on?`<button type="button" class="k" data-p="test">${w('test')}</button><button type="button" data-p="off">${w('off')}</button>`:`<button type="button" class="k" data-p="on">${w('on')}</button>`));
+      const q=k=>c.querySelector(`[data-p=${k}]`);
+      if(q('on'))q('on').onclick=()=>{const ask=Notification.requestPermission();act(async()=>{if(await ask!=='granted')return'';await turnOn(uid);return''})()};
+      if(q('test'))q('test').onclick=act(async()=>{await call('push_test',{p_endpoint:s.endpoint});return w('sent')});
+      if(q('off'))q('off').onclick=act(async()=>{await logout();return''});
+    }
+    await draw();
+  }
+  return{open,logout,sync,label:()=>w('btn')};
+}
+
+const push=makePush(sb,()=>lang,URL_,KEY);
+
+/* ---------- product photo: camera or gallery, preview, change, remove, tips ---------- */
+function photoBox(el,url){
+ const s={blob:null,url:url||null,removed:false,busy:false,err:""};let tmp=null;
+ const show=()=>{const open=el.querySelector("details")?.open;
+  el.innerHTML=`<div class="pbox">${s.busy?`<div class="pn">${t("working")}</div>`:s.url?`<img class="pv" alt="" src="${esc(s.url)}">`:`<div class="pn">📷<br>${t("noPhoto")}</div>`}
+  <div class="row"><button type="button" class="btn g s" data-c="cam">📷 ${t("camera")}</button><button type="button" class="btn g s" data-c="gal">🖼 ${t("gallery")}</button>${s.url?`<button type="button" class="btn d s" data-c="del">${t("remove")}</button>`:""}</div>
+  ${s.err?`<div style="color:var(--r);font-weight:600;margin-top:8px" role="alert">${s.err}</div>`:""}
+  <input type="file" accept="image/*" capture="environment" hidden><input type="file" accept="image/*" hidden>
+  <details class="tips" ${open?"open":""}><summary>💡 ${t("tips")}</summary><ol>${t("tipList").map(x=>`<li>${x}</li>`).join("")}</ol><p>${t("tipEnd")}</p></details></div>`;
+  const inp=el.querySelectorAll("input");inp.forEach(n=>n.onchange=()=>take(n.files[0]));
+  el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==="del"){s.blob=null;s.url=null;s.removed=true;s.err="";show()}else inp[c==="cam"?0:1].click()})};
+ async function take(f){if(!f)return;s.busy=true;s.err="";show();
+  try{const b=await shrink(f);if(tmp)URL.revokeObjectURL(tmp);tmp=URL.createObjectURL(b);s.blob=b;s.url=tmp;s.removed=false}catch(e){s.err=t("badPhoto")}
+  s.busy=false;show();if(s.onchange)s.onchange()}
+ show();return s}
+async function uploadPhoto(blob){const path=S.user.id+"/"+Date.now()+".jpg",b=sb.storage.from("product-images");
+ const{error}=await b.upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(error)throw error;return b.getPublicUrl(path).data.publicUrl}
+async function dropPhoto(url){const i=(url||"").indexOf("/product-images/");if(i>0)await sb.storage.from("product-images").remove([url.slice(i+16)])}
+function photoDialog(p){const d=document.createElement("dialog");d.id="pd2";d.dir=lang==="ar"?"rtl":"ltr";
+ d.innerHTML=`<h2>${esc(p.name)}</h2><div></div><div class="row" style="margin-top:14px"><button class="btn" data-k="ok">${t("savePhoto")}</button><button class="btn g" data-k="no">${t("cancel")}</button></div>`;
+ document.body.append(d);const s=photoBox(d.children[1],p.image_url);d.onclose=()=>d.remove();d.querySelector("[data-k=no]").onclick=()=>d.close();
+ const ok=d.querySelector("[data-k=ok]");ok.onclick=async()=>{
+  if(s.busy)return;if(!s.blob&&!(s.removed&&p.image_url))return d.close();
+  ok.disabled=true;ok.textContent=t("uploading");
+  try{const url=s.blob?await uploadPhoto(s.blob):null;const{error}=await sb.from("products").update({image_url:url}).eq("id",p.id);if(error){if(url)await dropPhoto(url);throw error}
+   await dropPhoto(p.image_url);d.close();await loadProds();toast(t("saved"))}catch(e){toast(e.message||String(e),1);ok.disabled=false;ok.textContent=t("savePhoto")}};
+ d.showModal()}
 const A={
+reject(id){ring.seenAll();const d=document.createElement("dialog");d.id="rj";d.dir=lang==="ar"?"rtl":"ltr";
+ d.innerHTML=`<h2>${t("rejT")}</h2><div class="sub">${t("rejHelp")}</div>${["unavailable","busy","closing","other"].map(k=>`<label><input type="radio" name="rjr" value="${k}">${t("r_"+k)}</label>`).join("")}<input class="n" maxlength="200" placeholder="${t("rejNote")}" hidden><div class="e" role="alert"></div><div class="row" style="margin-top:14px"><button class="btn d" data-k="ok">${t("reject")}</button><button class="btn g" data-k="no">${t("back")}</button></div>`;
+ const n=d.querySelector(".n"),e=d.querySelector(".e"),val=()=>d.querySelector("[name=rjr]:checked")?.value;
+ d.querySelectorAll("[name=rjr]").forEach(r=>r.onchange=()=>{e.textContent="";n.hidden=val()!=="other";if(!n.hidden)n.focus()});d.querySelector("[data-k=no]").onclick=()=>d.close();d.onclose=()=>d.remove();
+ const ok=d.querySelector("[data-k=ok]");ok.onclick=async()=>{const v=val();if(!v)return e.textContent=t("rejPick");if(v==="other"&&!n.value.trim())return e.textContent=t("rejWrite");
+  ok.disabled=true;const{error}=await sb.rpc("shop_reject",{p_order:id,p_reason:v,p_note:n.value.trim()||null});d.close();if(error)toast(error.message,1);await loadOrders()};
+ document.body.append(d);d.showModal()},
+photo(id){const p=S.prods.find(x=>x.id===id);if(p)photoDialog(p)},
+async answer(id,ok){const p=S.cash.payments.find(x=>x.id===id);if(!p||S.busy||!confirm(t(ok?"gotQ":"notGotQ").replace("{a}",money(p.amount)).replace("{d}",p.driver)))return;
+ S.busy=true;const{error}=await sb.rpc("shop_answer_payment",{p_payment:id,p_received:ok});S.busy=false;if(error)toast(error.message,1);else toast(t("saved"));await loadCash()},
 async setupLoc(){const p=await askPoint(S.loc);if(p){S.loc=p;$("lb").textContent="✓ "+t("locOk")+" · "+t("locCh")}},
 async shopLoc(){const s=S.shop,p=await askPoint(s.lat!=null?{lat:s.lat,lng:s.lng}:null);if(!p)return;
  const{error}=await sb.from("shops").update(p).eq("id",s.id);if(error)return toast(error.message,1);Object.assign(s,p);draw();toast(t("saved"))},
@@ -138,40 +325,53 @@ async login(){const{error}=await sb.auth.signInWithPassword({email:$("em").value
 async signup(){const n=$("fn").value.trim(),pw=$("pw").value;if(pw.length<6)return toast("Password: 6+ characters",1);
  const{data,error}=await sb.auth.signUp({email:$("em").value.trim(),password:pw,options:{data:{full_name:n,role:"merchant"}}});
  if(error)return toast(error.message,1);if(!data.session){toast(t("check"));S.auth="login";draw()}},
-async out(){await sb.auth.signOut()},
+async out(){await push.logout();await sb.auth.signOut()},
 async saveShop(){const v=id=>$(id).value.trim();if(!v("sn"))return toast(t("shopname"),1);if(!S.loc)return toast(t("locAdd"),1);
  const{error}=await sb.from("shops").insert({owner_id:S.user.id,name:v("sn"),category:$("sc").value,phone:v("sp"),whatsapp:v("sw"),address:v("sa"),lat:S.loc.lat,lng:S.loc.lng,is_approved:false});
  if(error)return toast(error.message,1);await load()},
 async toggleOpen(){const{error}=await sb.from("shops").update({is_open:!S.shop.is_open}).eq("id",S.shop.id);if(error)return toast(error.message,1);S.shop.is_open=!S.shop.is_open;draw()},
-async status(id,s){if(s==="cancelled"&&!confirm(t("rejq")))return;const{error}=await sb.from("orders").update({status:s}).eq("id",id);if(error)return toast(error.message,1);await loadOrders()},
-async addProd(){if(S.busy)return;const name=$("pn").value.trim(),price=parseFloat($("pr").value);if(!name||isNaN(price))return toast(t("pname")+" / "+t("price"),1);
+async status(id,s){ring.seenAll();const{error}=await sb.from("orders").update({status:s}).eq("id",id);if(error)return toast(error.message,1);await loadOrders()},
+async addProd(){if(S.busy||(S.ph&&S.ph.busy))return;const name=$("pn").value.trim(),price=parseFloat($("pr").value);if(!name||isNaN(price))return toast(t("pname")+" / "+t("price"),1);
  S.busy=true;$("pb").disabled=true;let image_url=null;
- try{const f=$("ph").files[0];if(f){toast(t("uploading"));const blob=await shrink(f);const path=S.user.id+"/"+Date.now()+".jpg";
-  const{error}=await sb.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg"});if(error)throw error;
-  image_url=sb.storage.from("product-images").getPublicUrl(path).data.publicUrl}
+ try{if(S.ph&&S.ph.blob){toast(t("uploading"));image_url=await uploadPhoto(S.ph.blob)}
  const options=[];const fl=list($("pf").value).map(l=>({label:l,add:0,on:true}));if(fl.length)options.push({key:"flavor",choices:fl});
  const sz=list($("ps").value).map(l=>{const m=l.match(/^(.*?)\s*\+\s*(\d+(\.\d+)?)$/);return{label:(m?m[1]:l).trim(),add:m?parseFloat(m[2]):0,on:true}});if(sz.length)options.push({key:"size",choices:sz});
  const{error}=await sb.from("products").insert({shop_id:S.shop.id,name,description:$("pd").value.trim(),price_usd:price,category:$("pc").value,image_url,options,in_stock:true});
  if(error)throw error;S.add=false;await loadProds();toast(t("saved"))}catch(e){toast(e.message||String(e),1)}
- S.busy=false;draw()},
+ S.busy=false;if(S.add)$("pb").disabled=false;draw()},
 async stock(id,v){const{error}=await sb.from("products").update({in_stock:v}).eq("id",id);if(error)return toast(error.message,1);await loadProds()},
 async opt(id,oi,ci){const p=S.prods.find(x=>x.id===id),o=JSON.parse(JSON.stringify(p.options));o[oi].choices[ci].on=!o[oi].choices[ci].on;
  const{error}=await sb.from("products").update({options:o}).eq("id",id);if(error)return toast(error.message,1);await loadProds()},
 async delProd(id){if(!confirm(t("delq")))return;const p=S.prods.find(x=>x.id===id);
  const{error}=await sb.from("products").delete().eq("id",id);if(error)return toast(error.message,1);
- if(p&&p.image_url){const i=p.image_url.indexOf("/product-images/");if(i>0)await sb.storage.from("product-images").remove([p.image_url.slice(i+16)])}
+ if(p)await dropPhoto(p.image_url);
  await loadProds()}
 };
 const list=s=>s.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
-function shrink(file){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const w=Math.min(600,img.width),h=Math.round(img.height*w/img.width),c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);c.toBlob(b=>b?res(b):rej(new Error("Image error")),"image/jpeg",.72)};img.onerror=()=>rej(new Error("Image error"));img.src=window.URL.createObjectURL(file)})}
+// Makes every photo at most 800 px wide and under 200 KB, lowering the quality only as much as needed
+const MAX_W=800,MAX_H=1200,MAX_B=200*1024;
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
+ img.onload=async()=>{try{let k=Math.min(1,MAX_W/img.width,MAX_H/img.height),b=null;
+  for(let n=0;n<6;n++,k*=.85){const c=document.createElement("canvas");c.width=Math.max(1,Math.round(img.width*k));c.height=Math.max(1,Math.round(img.height*k));
+   const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality="high";x.drawImage(img,0,0,c.width,c.height);
+   for(const q of[.88,.8,.72,.64,.56]){b=await new Promise(r=>c.toBlob(r,"image/jpeg",q));if(!b)throw new Error("Image error");if(b.size<=MAX_B)return res(b)}}
+  res(b)}catch(e){rej(e)}finally{URL.revokeObjectURL(u)}};
+ img.onerror=()=>{URL.revokeObjectURL(u);rej(new Error("Image error"))};img.src=u})}
 
 async function loadOrders(){if(!S.shop)return;
  const{data,error}=await sb.from("orders").select("*, order_items(*)").eq("shop_id",S.shop.id).order("created_at",{ascending:false}).limit(100);
- if(error)return toast(error.message,1);S.orders=data||[];const n=S.orders.filter(o=>o.status==="placed").length;
- if(S.lastNew>=0&&n>S.lastNew)beep();S.lastNew=n;draw()}
+ if(error)return toast(error.message,1);S.orders=data||[];S.sig=sign(S.orders);
+ if(S.orders.some(o=>o.driver_id&&GROUPS.live.concat("picked_up").includes(o.status))){const r=await sb.rpc("order_drivers");S.drivers=r.data||{}}else S.drivers={};
+ ringNow();draw()}
+// Small check every 15 seconds. The full list loads again only when something changed.
+const sign=l=>JSON.stringify(l.map(o=>[o.id,o.status,o.driver_id]));
+async function poll(){if(!S.shop)return;const{data,error}=await sb.from("orders").select("id,status,driver_id").eq("shop_id",S.shop.id).order("created_at",{ascending:false}).limit(100);
+ if(!error&&S.shop&&sign(data||[])!==S.sig)await loadOrders()}
+async function loadRate(){const{data}=await sb.from("settings").select("value").eq("key","lbp_rate").maybeSingle();if(data)S.rate=Number(data.value)}
+async function loadCash(){if(!S.shop)return;const{data,error}=await sb.rpc("shop_cash");if(error||!S.shop)return;const same=JSON.stringify(data)===JSON.stringify(S.cash);S.cash=data;if(!same)draw()}
 async function loadProds(){const{data,error}=await sb.from("products").select("*").eq("shop_id",S.shop.id).order("created_at",{ascending:false});if(error)return toast(error.message,1);S.prods=data||[];draw()}
 async function load(){const{data,error}=await sb.from("shops").select("*").eq("owner_id",S.user.id).maybeSingle();if(error)toast(error.message,1);S.shop=data;
- if(S.shop){await Promise.all([loadOrders(),loadProds()])}else draw()}
+ if(S.shop){await loadRate();await Promise.all([loadOrders(),loadProds(),loadCash(),push.sync(S.user.id)])}else draw()}
 
 const topbar=(title,extra="")=>`<div class="top"><h1>${esc(title)}</h1>${extra}<button class="chip" onclick="setLang('${lang==="ar"?"en":"ar"}')">${t("lang")}</button></div>`;
 function drawAuth(){const su=S.auth==="signup";
@@ -186,43 +386,62 @@ function drawSetup(){const o=Object.entries(t("shopcats")).map(([k,v])=>`<option
  <label>${t("shopname")}</label><input id="sn"><label>${t("cat")}</label><select id="sc">${o}</select>
  <label>${t("phone")}</label><input id="sp" type="tel" dir="ltr"><label>${t("wa")}</label><input id="sw" type="tel" dir="ltr">
  <label>${t("addr")}</label><input id="sa"><div style="height:14px"></div><button class="btn w g" id="lb" onclick="A.setupLoc()">${S.loc?"✓ "+t("locOk")+" · "+t("locCh"):"📍 "+t("locAdd")}</button><div style="height:10px"></div><button class="btn w" onclick="A.saveShop()">${t("save")}</button></div></div>`}
-function orderCard(o){const its=(o.order_items||[]).map(i=>`<div class="it"><span>${esc(i.quantity)} × ${esc(i.name)}</span><span>${money(i.price_usd*i.quantity)}</span></div>`).join("");
- const act=o.status==="placed"?`<div class="row"><button class="btn" onclick="A.status('${o.id}','accepted')">${t("accept")}</button><button class="btn d" onclick="A.status('${o.id}','cancelled')">${t("reject")}</button></div>`
+function orderCard(o){const on=GROUPS.live.concat("picked_up").includes(o.status),dr=S.drivers[o.id];const its=(o.order_items||[]).map(i=>`<div class="it"><span>${esc(i.quantity)} × ${esc(i.name)}</span><span>${money(i.price_usd*i.quantity)}</span></div>`).join("");
+ const act=o.status==="placed"?`<div class="row"><button class="btn" onclick="A.status('${o.id}','accepted')">${t("accept")}</button><button class="btn d" onclick="event.stopPropagation();A.reject('${o.id}')">${t("reject")}</button></div>`
   :o.status==="accepted"?`<button class="btn w" onclick="A.status('${o.id}','preparing')">${t("startprep")}</button>`
   :o.status==="preparing"?`<button class="btn w" onclick="A.status('${o.id}','ready')">${t("markready")}</button>`:"";
  const d=new Date(o.created_at).toLocaleString(lang==="ar"?"ar":"en",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"});
- return `<div class="card ord ${o.status}"><div class="oh"><b>#${esc(String(o.id).slice(0,6))} · ${esc(o.customer_name)}</b><span class="badge ${o.status==="placed"?"bw":"bo"}">${t(o.status)}</span></div>
+ return `<div class="card ord ${o.status}" ${o.status==="placed"?`onclick="ring.seenAll()"`:""}><div class="oh"><b>#${esc(String(o.id).slice(0,6))} · ${esc(o.customer_name)}</b><span class="badge ${GROUPS.live.includes(o.status)||o.status==="cancelled"?"b_"+o.status:"bo"}">${t(o.status)}</span></div>
  <div class="sub">${d} · ${o.payment_method?esc(o.payment_method):""}</div>
+ ${o.driver_id&&GROUPS.live.includes(o.status)?`<div style="margin-top:6px;font-weight:700;color:var(--gd)">🛵 ${t("drvRes")}</div>`:""}
  <div style="margin-top:6px">📍 ${esc(o.delivery_address)}</div>
- ${o.customer_phone?`<a href="tel:${esc(o.customer_phone)}" style="color:var(--g);font-weight:700;text-decoration:none">📞 ${esc(o.customer_phone)}</a>`:""}
+ ${on?contact(`👤 ${t("cust")}`,o.customer_phone,"",[t("call"),t("waB")],o.id)+(dr?contact(`🛵 ${t("drv")}${dr.name?": "+esc(dr.name):""}`,dr.phone,"",[t("call"),t("waB")],o.id):""):o.customer_phone?`<a href="tel:${esc(o.customer_phone)}" style="color:var(--g);font-weight:700;text-decoration:none">📞 ${esc(o.customer_phone)}</a>`:""}
+ ${o.status==="failed"?`<div class="badge b_cancelled" style="display:block;padding:8px 10px;margin-top:8px;font-size:13px">${t("f_"+o.fail_reason)}. ${t("failNote")}</div>`:o.status==="cancelled"&&o.fail_reason?`<div class="sub" style="margin-top:6px">${t("failed")}: ${t("f_"+o.fail_reason)}</div>`:o.cancel_reason?`<div class="sub" style="margin-top:6px">${t("rejBy")}: ${o.cancel_reason==="other"?esc(o.cancel_note):t("r_"+o.cancel_reason)}</div>`:""}
  ${its||o.custom_order_text?`<div class="items">${its}${o.custom_order_text?`<div><b>${t("custom")}:</b> ${esc(o.custom_order_text)}</div>`:""}</div>`:""}
  ${o.notes?`<div class="sub">${t("note")}: ${esc(o.notes)}</div>`:""}
- ${Number(o.delivery_fee_usd)?`<div class="it sub"><span>${t("sub")}</span><span>${money(o.subtotal_usd)}</span></div><div class="it sub"><span>${t("fee")}</span><span>${money(o.delivery_fee_usd)}</span></div>`:""}
- <div class="oh" style="margin:6px 0 10px"><span>${t("total")}</span><span class="tot">${money(o.total_usd)}</span></div>${act}</div>`}
+ ${Number(o.delivery_fee_usd)?`<div class="it sub"><span>${t("sub")}</span><span>${two(o.subtotal_usd,o.lbp_rate)}</span></div><div class="it sub"><span>${t("fee")}</span><span>${two(o.delivery_fee_usd,o.lbp_rate)}</span></div>`:""}
+ <div class="oh" style="margin:6px 0 10px"><span>${t("total")}</span><span class="tot" style="text-align:end">${two(o.total_usd,o.lbp_rate)}</span></div>${act}</div>`}
 function drawOrders(){const c=s=>S.orders.filter(o=>GROUPS[s].includes(o.status)).length;
- const tabs=["placed","active","ready","done","cancelled","all"].map(s=>`<button class="tab ${S.f===s?"act":""}" onclick="S.f='${s}';draw()">${t(s)}${s==="placed"&&c(s)?`<i>${c(s)}</i>`:""}</button>`).join("");
+ const tabs=["live","done","cancelled","all"].map(s=>`<button class="tab ${S.f===s?"act":""}" onclick="S.f='${s}';draw()">${t(s)}${s==="live"&&c(s)?`<i>${c(s)}</i>`:""}</button>`).join("");
  const l=S.orders.filter(o=>S.f==="all"||GROUPS[S.f].includes(o.status));
- return `<div class="tabs">${tabs}</div>`+(l.length?l.map(orderCard).join(""):`<div class="empty">🧾<br>${t("noord")}</div>`)}
+ if(!l.length||S.f!=="live")return `<div class="tabs">${tabs}</div>`+(l.length?l.map(orderCard).join(""):`<div class="empty">🧾<br>${t("noord")}</div>`);
+ // New first, then in progress, then ready. In each group the order that has waited longest is on top.
+ const old=[...l].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ return `<div class="tabs">${tabs}</div>`+[["g_new",["placed"],"#e8590c"],["g_prog",["accepted","preparing"],"var(--b)"],["g_ready",["ready"],"#0b7a5a"],["g_fail",["failed"],"var(--r)"]].map(([k,st,col])=>{const g=old.filter(o=>st.includes(o.status));
+  return g.length?`<div class="gh" style="--k:${col}">${t(k)} <i>(${g.length})</i></div>`+g.map(orderCard).join(""):""}).join("")}
+function drawCash(){const c=S.cash;if(!c)return `<div class="empty">…</div>`;
+ const when=d=>new Date(d).toLocaleString(lang==="ar"?"ar-LB":"en-GB",{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}),m=n=>`<bdi dir="ltr">${money(n)}</bdi>`;
+ const w=c.payments.filter(p=>p.status==="paid"),h=c.payments.filter(p=>p.status!=="paid");
+ return (w.length?`<div class="gh" style="--k:#e8590c">${t("cashWait")} <i>(${w.length})</i></div>`+w.map(p=>`<div class="card" style="border-inline-start:5px solid #e8590c"><b><bdi>${esc(p.driver)}</bdi></b> ${t("saysPaid")}<div class="oh" style="margin:6px 0 12px"><span class="sub">${when(p.created_at)} · ${t("nOrders")}: ${p.n}</span><div style="text-align:end"><b style="font-size:22px">${m(p.amount)}</b>${llx(p.lbp)}</div></div><div class="row"><button class="btn" onclick="A.answer('${p.id}',true)">✓ ${t("got")}</button><button class="btn d" onclick="A.answer('${p.id}',false)">${t("notGot")}</button></div></div>`).join(""):"")
+ +`<div class="gh" style="--k:var(--b)">${t("owedT")}</div>`+(c.owed.map(d=>`<div class="card"><div class="oh"><div><b><bdi>${esc(d.driver)}</bdi></b><div class="sub">${t("nOrders")}: ${d.n}</div></div><div style="text-align:end"><b style="font-size:20px">${m(d.owed)}</b>${llx(d.lbp)}</div></div>${d.phone?`<a href="tel:${esc(d.phone)}" style="color:var(--g);font-weight:700;text-decoration:none">📞 <bdi dir="ltr">${esc(d.phone)}</bdi></a>`:""}</div>`).join("")||`<div class="card sub">${t("owedNone")}</div>`)+`<div class="sub" style="margin:0 4px">${t("cashNote")}</div>`
+ +`<div class="gh" style="--k:var(--g)">${t("hist")}</div>`+(h.map(p=>`<div class="card"><div class="oh"><div><b><bdi>${esc(p.driver)}</bdi></b><div class="sub">${when(p.answered_at||p.created_at)} · ${t("nOrders")}: ${p.n}</div></div><div style="text-align:end"><b>${m(p.amount)}</b>${llx(p.lbp)}<span class="badge ${p.status==="received"?"bo":"b_cancelled"}">${t(p.status)}</span></div></div></div>`).join("")||`<div class="card sub">${t("histNone")}</div>`)}
 function prodCard(p){const opts=(p.options||[]).map((g,gi)=>g.choices.map((c,ci)=>`<button class="opt ${c.on?"":"x"}" onclick="A.opt('${p.id}',${gi},${ci})">${esc(c.label)}${c.add?" +"+c.add:""}</button>`).join("")).join("");
  return `<div class="card"><div class="p">${p.image_url?`<img src="${esc(p.image_url)}" loading="lazy" alt="">`:`<div class="ph"></div>`}
- <div class="in"><b>${esc(p.name)}</b><div class="sub">${money(p.price_usd)}${p.category?" · "+esc(t("cats")[p.category]||p.category):""}</div><div>${opts}</div></div></div>
- <div class="row" style="margin-top:10px"><button class="btn s ${p.in_stock?"g":"d"}" onclick="A.stock('${p.id}',${!p.in_stock})">${p.in_stock?"✓ "+t("instock"):"✕ "+t("outstock")}</button><button class="btn s d" onclick="A.delProd('${p.id}')">${t("del")}</button></div></div>`}
+ <div class="in"><b>${esc(p.name)}</b><div class="sub">${two(p.price_usd)}${p.category?" · "+esc(t("cats")[p.category]||p.category):""}</div><div>${opts}</div></div></div>
+ <div class="row" style="margin-top:10px"><button class="btn s g" onclick="A.photo('${p.id}')">📷 ${t(p.image_url?"photoBtn":"addPhoto")}</button><button class="btn s ${p.in_stock?"g":"d"}" onclick="A.stock('${p.id}',${!p.in_stock})">${p.in_stock?"✓ "+t("instock"):"✕ "+t("outstock")}</button><button class="btn s d" onclick="A.delProd('${p.id}')">${t("del")}</button></div></div>`}
 function drawProds(){const cs=Object.entries(t("cats")).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
  const form=S.add?`<div class="sheet"><label>${t("pname")}</label><input id="pn"><div class="row"><div><label>${t("price")}</label><input id="pr" type="number" step="0.01" inputmode="decimal" dir="ltr"></div><div><label>${t("cat")}</label><select id="pc">${cs}</select></div></div>
- <label>${t("desc")}</label><input id="pd"><label>${t("flav")}</label><input id="pf"><label>${t("size")}</label><input id="ps"><label>${t("photo")}</label><input id="ph" type="file" accept="image/*">
+ <label>${t("desc")}</label><input id="pd"><label>${t("flav")}</label><input id="pf"><label>${t("size")}</label><input id="ps"><label>${t("photo")}</label><div id="phb"></div>
  <div class="row" style="margin-top:14px"><button id="pb" class="btn" onclick="A.addProd()">${t("addp")}</button><button class="btn g" onclick="S.add=false;draw()">${t("cancel")}</button></div></div>`:`<button class="btn w" style="margin-bottom:12px" onclick="S.add=true;draw()">+ ${t("addp")}</button>`;
  return form+(S.prods.length?S.prods.map(prodCard).join(""):`<div class="empty">📦<br>${t("noprod")}</div>`)}
 function drawDash(){const s=S.shop,pc=S.orders.filter(o=>o.status==="placed").length;
  return topbar(t("title"),`<button class="chip" onclick="A.out()">${t("out")}</button>`)+`<div class="wrap"><div class="card hero"><div class="nm"><b>${esc(s.name)}</b><div class="sub"><span class="badge ${s.is_approved?"bo":"bw"}">${s.is_approved?t("appr"):t("wait")}</span></div></div>
  <button class="sw ${s.is_open?"on":"off"}" onclick="A.toggleOpen()">${s.is_open?"● "+t("open"):"● "+t("closed")}</button>
- <div style="flex-basis:100%">${s.lat==null?`<div class="badge bw" style="display:block;padding:8px 10px;margin-bottom:8px;font-size:13px">${t("locNeed")}</div><button class="btn w" onclick="A.shopLoc()">📍 ${t("locAdd")}</button>`:`<button class="btn s g" onclick="A.shopLoc()">📍 ${t("locOk")} · ${t("locCh")}</button>`}</div></div>
- <div class="tabs nav"><button class="tab ${S.tab==="orders"?"act":""}" onclick="S.tab='orders';draw()">${t("orders")}${pc?`<i>${pc}</i>`:""}</button><button class="tab ${S.tab==="products"?"act":""}" onclick="S.tab='products';draw()">${t("products")}</button></div>
- ${S.tab==="orders"?drawOrders():drawProds()}</div>`}
-function draw(){const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.id&&S.add)return;
- $("app").innerHTML=!S.user?drawAuth():!S.shop?drawSetup():drawDash()}
-sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;if(!u||!S.user||u.id!==S.user.id)S.loc=null;S.user=u;S.shop=null;if(S.user)setTimeout(load,0);else draw()});
+ <div style="flex-basis:100%"><button class="btn s g" style="margin-bottom:8px" onclick="ring.open()">🔔 ${t("sound")}</button> <button class="btn s g" style="margin-bottom:8px" onclick="push.open(S.user.id)">${push.label()}</button> ${s.lat==null?`<div class="badge bw" style="display:block;padding:8px 10px;margin-bottom:8px;font-size:13px">${t("locNeed")}</div><button class="btn w" onclick="A.shopLoc()">📍 ${t("locAdd")}</button>`:`<button class="btn s g" onclick="A.shopLoc()">📍 ${t("locOk")} · ${t("locCh")}</button>`}</div></div>
+ <div class="tabs nav"><button class="tab ${S.tab==="orders"?"act":""}" onclick="S.tab='orders';draw()">${t("orders")}${pc?`<i>${pc}</i>`:""}</button><button class="tab ${S.tab==="products"?"act":""}" onclick="S.tab='products';draw()">${t("products")}</button><button class="tab ${S.tab==="cash"?"act":""}" onclick="S.tab='cash';draw();loadCash()">${t("cash")}${(S.cash?.payments||[]).some(p=>p.status==="paid")?`<i>${S.cash.payments.filter(p=>p.status==="paid").length}</i>`:""}</button></div>
+ ${S.tab==="orders"?drawOrders():S.tab==="cash"?drawCash():drawProds()}</div>`}
+function draw(){const a=document.activeElement;if(a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&a.id&&S.add&&$("app").contains(a))return;
+ const keep=S.add&&document.querySelector(".sheet"); // an open "add product" form keeps its text and photo
+ $("app").innerHTML=!S.user?drawAuth():!S.shop?drawSetup():drawDash();
+ const sh=document.querySelector(".sheet");if(sh){if(keep&&keep.lang===lang)sh.replaceWith(keep);else{sh.lang=lang;S.ph=photoBox($("phb"))}}
+ ring.refresh()}
+sb.auth.onAuthStateChange((ev,ses)=>{const u=ses?ses.user:null;
+ if(u&&S.user&&u.id===S.user.id){S.user=u;return} // same person coming back to the page, for example from the camera
+ S.loc=null;S.user=u;S.shop=null;S.orders=[];S.prods=[];S.cash=null;S.add=false;S.sig="";ring.update([],false);if(S.user)setTimeout(load,0);else draw()});
 sb.auth.getSession().then(({data})=>{if(!data.session)draw()});
-setInterval(()=>{if(S.shop&&!document.hidden&&!S.add)loadOrders()},20000);
+setInterval(poll,15000);
+setInterval(()=>{if(!document.hidden)loadCash()},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){poll();loadCash()}});
 setLang(lang);
 </script>
 </body>

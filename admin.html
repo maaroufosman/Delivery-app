@@ -58,15 +58,22 @@ fieldset{border:0;padding:0;margin:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;align-items:end}
 .field small{display:block;font-weight:400;color:var(--muted)}
 .check{display:flex;align-items:center;gap:10px;font-weight:600;min-height:48px;margin-bottom:12px}.check input{width:24px;min-height:24px;height:24px;accent-color:var(--btn)}
+.ct{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.ct span{flex:1;min-width:90px;font-weight:600;overflow-wrap:anywhere}.ct a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#eef1f0;color:inherit;text-decoration:none;font-weight:700;font-size:14px}.ct a.w{background:#dcf5e4;color:#0c5c33}
+.llp{display:inline-block;font-weight:600;font-size:13px;opacity:.75}
 a.btn{color:inherit;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .calls .btn{min-width:88px;padding:0 8px;font-size:15px}
 .card.late{border:2px solid var(--bad)}
 .why{background:var(--badbg);color:var(--bad);font-weight:600;border-radius:10px;padding:8px 12px;margin:10px 0 0}
 #alarm{display:block;width:100%;border:0;border-radius:14px;background:var(--bad);color:#fff;font-weight:700;padding:14px 16px;margin-bottom:12px;text-align:start}
 .tools{display:flex;gap:8px;margin-bottom:12px}.tools .btn{min-height:44px;font-size:14px;padding:4px 10px}
-nav button{padding:0 4px}
+nav button{padding:0 2px;font-size:14px;min-width:0}
+.big{font-size:20px;white-space:nowrap}
+.sec{font-size:17px;margin:20px 2px 10px}
 #login{max-width:420px;margin:6vh auto 0}
 </style>
+<link rel="manifest" href="/admin.webmanifest">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
 </head>
 <body>
 <header><div class="wrap">
@@ -96,6 +103,7 @@ nav button{padding:0 4px}
 
   <section id="orders" hidden>
     <div class="tools"><button class="btn" id="sound"></button><button class="btn" id="lateBtn"></button></div>
+    <div class="tools"><button class="btn" id="pushBtn"></button></div>
     <input id="oSearch" type="search" autocomplete="off" style="margin-bottom:12px">
     <div class="chips" id="orderChips"></div>
     <div id="orderList"></div>
@@ -108,9 +116,14 @@ nav button{padding:0 4px}
   </section>
 
   <section id="areas" hidden>
+    <form class="card" id="rateForm"><label class="field" style="margin:0"><span data-t="rate"></span><small data-t="rateH"></small>
+      <span style="display:flex;gap:8px;margin-top:8px"><input id="rate" type="number" inputmode="numeric" min="1000" max="10000000" step="1" dir="ltr" required style="margin:0"><button class="btn main" id="rateSave" data-t="save" style="flex:none;min-width:96px"></button></span></label>
+      <p class="msg" id="rateMsg" role="alert" style="margin:8px 0 0" hidden></p></form>
     <div id="areaList"></div>
     <button class="btn main" id="addArea" style="width:100%" data-t="addArea"></button>
   </section>
+
+  <section id="cash" hidden></section>
 
   <section id="users" hidden>
     <input id="search" type="search" autocomplete="off">
@@ -124,6 +137,7 @@ nav button{padding:0 4px}
   <button data-tab="orders"><span data-t="orders"></span> <span class="count" id="lateCount" hidden></span></button>
   <button data-tab="shops"><span data-t="shops"></span> <span class="count" id="waitCount" hidden></span></button>
   <button data-tab="areas" data-t="delivery"></button>
+  <button data-tab="cash"><span data-t="cashTab"></span> <span class="count" id="payCount" hidden></span></button>
   <button data-tab="users" data-t="users"></button>
 </nav>
 
@@ -143,7 +157,10 @@ nav button{padding:0 4px}
 <dialog id="areaDlg" aria-labelledby="areaTitle"><form id="areaForm">
   <h2 id="areaTitle" style="margin-bottom:14px"></h2>
   <label class="field"><span data-t="areaName"></span><input id="aName" maxlength="60" required></label>
-  <label class="field"><span data-t="fee"></span><input id="aFee" type="number" inputmode="decimal" min="0" max="1000" step="0.01" dir="ltr" required></label>
+  <label class="field"><span data-t="perKm"></span><input id="aPer" type="number" inputmode="decimal" min="0" max="100" step="0.01" dir="ltr" required></label>
+  <div class="two"><label class="field"><span data-t="fee"></span><input id="aFee" type="number" inputmode="decimal" min="0" max="1000" step="0.25" dir="ltr" required></label>
+  <label class="field"><span data-t="maxFee"></span><input id="aMax" type="number" inputmode="decimal" min="0" max="1000" step="0.25" dir="ltr" required></label></div>
+  <p id="feeEx" style="background:#f4efec;border-radius:10px;padding:10px 12px;font-size:15px"></p>
   <div class="two">
     <label class="field"><span data-t="custKm"></span><input id="aCust" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" dir="ltr" required></label>
     <label class="field"><span data-t="drvKm"></span><input id="aDrv" type="number" inputmode="decimal" min="0.1" max="200" step="0.1" dir="ltr" required></label>
@@ -173,12 +190,13 @@ orders:'الطلبات',o_active:'جارية',o_delivered:'مسلّمة',o_cance
 st_placed:'بانتظار المتجر',st_accepted:'قبله المتجر',st_preparing:'قيد التحضير',st_ready:'جاهز',st_picked_up:'في الطريق',st_delivered:'تم التسليم',st_cancelled:'ملغى',
 noDriver:'لا يوجد بعد',items:'المنتجات',custom:'طلب خاص',notes:'ملاحظات',total:'الإجمالي',withFee:'منها التوصيل',time:'وقت الطلب',by:'ألغاه',by_customer:'الزبون',by_shop:'المتجر',by_admin:'الإدارة',
 w_shop:'المتجر لم يرد منذ {n} دقيقة',w_driver:'جاهز بلا سائق منذ {n} دقيقة',cancelOrder:'إلغاء الطلب',release:'إزالة السائق',deliverO:'تم التسليم',back:'رجوع',
-c_cancel:'سيظهر الطلب ملغى عند الزبون والمتجر والسائق. لا يمكن التراجع.',c_picked:'انتبه: السائق استلم الطلب وهو في الطريق. اتصل به أولاً.',c_release:'سيعود الطلب إلى قائمة الطلبات الجاهزة ليأخذه سائق آخر. اتصل بالسائق الحالي أولاً.',c_deliver:'استخدمه فقط إذا تأكدت أن الزبون استلم الطلب ودفع. لا يمكن التراجع.',
-alarm:'⚠️ طلبات متأخرة: {n}. اضغط لعرضها.',soundOn:'🔔 التنبيه الصوتي يعمل',soundOff:'🔕 تشغيل التنبيه الصوتي',soundT:'سيصدر صوت عند تأخر طلب ما دامت هذه الصفحة مفتوحة',lateBtn:'⏱ المتجر {a} د · السائق {b} د',
+c_cancel:'سيظهر الطلب ملغى عند الزبون والمتجر والسائق. لا يمكن التراجع.',c_picked:'انتبه: السائق استلم الطلب وهو في الطريق. اتصل به أولاً.',c_release:'سيعود الطلب إلى قائمة الطلبات المتاحة ليأخذه سائق آخر. اتصل بالسائق الحالي أولاً.',c_deliver:'استخدمه فقط إذا تأكدت أن الزبون استلم الطلب ودفع. لا يمكن التراجع.',
+alarm:'⚠️ طلبات تحتاج إليك: {n}. اضغط لعرضها.',ringOn:'🔔 الصوت يعمل',ringOff:'🔕 الصوت متوقف',lateSnd:'تنبيه صوتي عند تأخر طلب أيضاً',
+cashTab:'الحساب',owedT:'مبالغ على السائقين للمتاجر',owedNone:'لا يوجد أي مبلغ مستحق.',owesTo:'عليه للمتجر',since:'أقدم طلب',nOrders:'عدد الطلبات',waitT:'دفعات لم يؤكدها المتجر بعد',waitNone:'لا توجد دفعات بانتظار التأكيد.',feesT:'رسوم التوصيل لكل سائق (منفصلة)',feesNone:'لا توجد رسوم بعد.',today:'اليوم',allT:'المجموع',histT:'سجل الدفعات',histNone:'لا توجد دفعات سابقة.',p_paid:'بانتظار التأكيد',p_received:'تم الاستلام',p_rejected:'لم يستلمها المتجر',paidAt:'قال إنه دفع',answeredAt:'ردّ المتجر',sumOwed:'المجموع المستحق',soundT:'سيصدر صوت عند تأخر طلب ما دامت هذه الصفحة مفتوحة',lateBtn:'⏱ المتجر {a} د · السائق {b} د',
 lateTitle:'متى يُعتبر الطلب متأخراً؟',lateHelp:'يظهر الطلب بالأحمر بعد هذه المدة. لا يُلغى أي طلب تلقائياً.',lateShop:'المتجر لم يرد (دقائق)',lateDriver:'جاهز ولم يأخذه سائق (دقائق)',bad_minutes:'اكتب عدداً من 1 إلى 600.',order_changed:'تغيّر هذا الطلب قبل قليل. أغلق النافذة وراجع حالته.',
-delivery:'التوصيل',addArea:'إضافة منطقة',areaName:'اسم المنطقة',fee:'سعر التوصيل (دولار)',custKm:'أقصى مسافة للزبون (كم)',drvKm:'أقصى مسافة للسائق (كم)',center:'مركز المنطقة',setCenter:'حدّد مركز المنطقة على الخريطة',changeCenter:'تغيير مركز المنطقة',areaOn:'التوصيل يعمل في هذه المنطقة',on:'يعمل',off:'متوقف',edit:'تعديل',del:'حذف',onMap:'عرض على الخريطة',area:'المنطقة',location:'الموقع',noLoc:'غير محدد: لا يمكنه استقبال الطلبات',setLoc:'تحديد الموقع',changeLoc:'تغيير الموقع',km:'كم',areaShops:'المتاجر',
-c_delArea:'ستنتقل متاجر هذه المنطقة إلى أقرب منطقة أخرى، بسعرها ومسافاتها.',bad_area:'تحقق من الاسم والسعر والمسافات.',last_area:'يجب أن تبقى منطقة واحدة على الأقل. يمكنك إيقافها بدلاً من حذفها.',need_location:'حدّد المركز على الخريطة أولاً.',
-done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف orders.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
+delivery:'التوصيل',addArea:'إضافة منطقة',areaName:'اسم المنطقة',fee:'أقل سعر توصيل ($)',maxFee:'أعلى سعر توصيل ($)',perKm:'السعر لكل كيلومتر ($)',feeRow:'سعر التوصيل',feeEx:'مثال: ',rate:'سعر الدولار (ل.ل.)',rateH:'يُطبق على الطلبات الجديدة فوراً. الطلبات القديمة تحتفظ بسعرها.',bad_rate:'اكتب سعراً صحيحاً.',r_unavailable:'أحد المنتجات غير متوفر',r_busy:'المتجر مشغول حالياً',r_closing:'المتجر سيغلق قريباً',r_other:'سبب آخر',f_no_answer:'الزبون لم يرد',f_refused:'الزبون رفض الاستلام',f_wrong_address:'العنوان غير صحيح',st_failed:'لم يتم التسليم',w_failed:'لم يتم التسليم: {r}. ماذا تريد أن تفعل؟',why:'السبب',retrySame:'السائق نفسه يحاول مجدداً',retryOther:'سائق آخر',closeO:'أُعيد إلى المتجر',c_retry_same:'يبقى الطلب مع السائق نفسه ويحاول التسليم مرة أخرى. اتصل بالزبون والسائق أولاً.',c_retry_other:'يعود الطلب إلى السائقين كطلب جاهز عند المتجر. تأكد أن المنتجات أُعيدت إلى المتجر أولاً.',c_close:'يُغلق الطلب. لا يدفع الزبون، ولا يُحسب على السائق شيء. لا يمكن التراجع.',attempts:'محاولات فاشلة',custKm:'أقصى مسافة للزبون (كم)',drvKm:'أقصى مسافة للسائق (كم)',center:'مركز المنطقة',setCenter:'حدّد مركز المنطقة على الخريطة',changeCenter:'تغيير مركز المنطقة',areaOn:'التوصيل يعمل في هذه المنطقة',on:'يعمل',off:'متوقف',edit:'تعديل',del:'حذف',onMap:'عرض على الخريطة',area:'المنطقة',location:'الموقع',noLoc:'غير محدد: لا يمكنه استقبال الطلبات',setLoc:'تحديد الموقع',changeLoc:'تغيير الموقع',km:'كم',areaShops:'المتاجر',
+c_delArea:'ستنتقل متاجر هذه المنطقة إلى أقرب منطقة أخرى، بسعرها ومسافاتها.',bad_area:'تحقق من الاسم والأسعار والمسافات. أقل سعر وأعلى سعر يجب أن يكونا من مضاعفات 0.25، والأعلى لا يقل عن الأقل.',last_area:'يجب أن تبقى منطقة واحدة على الأقل. يمكنك إيقافها بدلاً من حذفها.',need_location:'حدّد المركز على الخريطة أولاً.',
+done:'تم الحفظ',deniedT:'هذا الحساب ليس مديراً',deniedX:'أنت داخل بحساب {e}. اضغط خروج ثم ادخل بحساب المدير.',setupT:'قاعدة البيانات غير جاهزة',setupX:'شغّل ملف update4.sql في Supabase ثم حاول مجدداً.',errT:'تعذّر التحميل',
 e_net:'لا يوجد اتصال. تحقق من الإنترنت وحاول مجدداً.',e_login:'البريد أو كلمة المرور غير صحيحة.',e_banned:'هذا الحساب محظور.',e_unconfirmed:'لم يتم تأكيد البريد الإلكتروني بعد.',e_other:'حدث خطأ: ',not_admin:'هذا الحساب ليس مديراً.',owner_blocked:'صاحب المتجر محظور. ألغِ الحظر أولاً.',not_found:'غير موجود. حدّث الصفحة.',not_saved:'لم يُحفظ التغيير.',is_admin:'لا يمكن تعديل حساب مدير من هنا.',has_shop:'لديه متجر موافق عليه. أوقف المتجر أولاً.',has_delivery:'لديه توصيلة لم تكتمل. انتظر حتى يسلّمها.',role_not_allowed:'هذا الدور غير مسموح.'},
 en:{title:'Admin',refresh:'Refresh',logout:'Log out',loading:'Loading…',email:'Email',password:'Password',login:'Log in',retry:'Try again',more:'Show more',shops:'Shops',users:'Users',cancel:'Cancel',
 waiting:'Waiting',approved:'Approved',stopped:'Stopped',s_waiting:'Waiting',s_approved:'Approved',s_stopped:'Stopped',
@@ -192,12 +210,13 @@ orders:'Orders',o_active:'Active',o_delivered:'Delivered',o_cancelled:'Cancelled
 st_placed:'Waiting for shop',st_accepted:'Accepted',st_preparing:'Preparing',st_ready:'Ready',st_picked_up:'On the way',st_delivered:'Delivered',st_cancelled:'Cancelled',
 noDriver:'None yet',items:'Products',custom:'Special request',notes:'Notes',total:'Total',withFee:'delivery included',time:'Ordered',by:'Cancelled by',by_customer:'Customer',by_shop:'Shop',by_admin:'Admin',
 w_shop:'The shop has not answered for {n} min',w_driver:'Ready without a driver for {n} min',cancelOrder:'Cancel order',release:'Remove driver',deliverO:'Mark delivered',back:'Back',
-c_cancel:'The customer, shop and driver will see this order as cancelled. This cannot be undone.',c_picked:'Careful: the driver has the order and is on the way. Call him first.',c_release:'The order goes back to the ready list so another driver can take it. Call the current driver first.',c_deliver:'Use this only if you are sure the customer received the order and paid. This cannot be undone.',
-alarm:'⚠️ Late orders: {n}. Tap to see them.',soundOn:'🔔 Sound alert is on',soundOff:'🔕 Turn on sound alert',soundT:'You will hear a sound when an order is late, while this page is open',lateBtn:'⏱ Shop {a} min · Driver {b} min',
+c_cancel:'The customer, shop and driver will see this order as cancelled. This cannot be undone.',c_picked:'Careful: the driver has the order and is on the way. Call him first.',c_release:'The order goes back to the available list so another driver can take it. Call the current driver first.',c_deliver:'Use this only if you are sure the customer received the order and paid. This cannot be undone.',
+alarm:'⚠️ Orders that need you: {n}. Tap to see them.',ringOn:'🔔 Sound is on',ringOff:'🔕 Sound is off',lateSnd:'Also alert me when an order is late',
+cashTab:'Cash',owedT:'What drivers owe shops',owedNone:'Nothing is owed.',owesTo:'Owes to',since:'Oldest order',nOrders:'Orders',waitT:'Payments the shop has not confirmed',waitNone:'No payments are waiting.',feesT:'Delivery fees by driver (separate)',feesNone:'No fees yet.',today:'Today',allT:'Total',histT:'Payment history',histNone:'No past payments.',p_paid:'Waiting',p_received:'Received',p_rejected:'Not received by shop',paidAt:'Driver said paid',answeredAt:'Shop answered',sumOwed:'Total owed',soundT:'You will hear a sound when an order is late, while this page is open',lateBtn:'⏱ Shop {a} min · Driver {b} min',
 lateTitle:'When is an order late?',lateHelp:'The order turns red after this time. Nothing is cancelled automatically.',lateShop:'Shop has not answered (minutes)',lateDriver:'Ready, but no driver took it (minutes)',bad_minutes:'Enter a number from 1 to 600.',order_changed:'This order has just changed. Close this window and check its status.',
-delivery:'Delivery',addArea:'Add an area',areaName:'Area name',fee:'Delivery fee (USD)',custKm:'Max distance, customer (km)',drvKm:'Max distance, driver (km)',center:'Area center',setCenter:'Set the area center on the map',changeCenter:'Change the area center',areaOn:'Delivery is on in this area',on:'On',off:'Off',edit:'Edit',del:'Delete',onMap:'Show on map',area:'Area',location:'Location',noLoc:'Not set: cannot receive orders',setLoc:'Set location',changeLoc:'Change location',km:'km',areaShops:'Shops',
-c_delArea:'Shops in this area move to the nearest other area, with its fee and distances.',bad_area:'Check the name, fee and distances.',last_area:'At least one area must stay. You can switch it off instead.',need_location:'Set the center on the map first.',
-done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run orders.sql in Supabase, then try again.',errT:'Could not load',
+delivery:'Delivery',addArea:'Add an area',areaName:'Area name',fee:'Minimum fee ($)',maxFee:'Maximum fee ($)',perKm:'Price per km ($)',feeRow:'Delivery fee',feeEx:'Example: ',rate:'Dollar rate (LL)',rateH:'Used for new orders right away. Old orders keep their rate.',bad_rate:'Enter a correct rate.',r_unavailable:'An item is unavailable',r_busy:'The shop is busy',r_closing:'The shop is closing soon',r_other:'Other reason',f_no_answer:'The customer did not answer',f_refused:'The customer refused the order',f_wrong_address:'The address was wrong',st_failed:'Not delivered',w_failed:'Not delivered: {r}. What do you want to do?',why:'Reason',retrySame:'Same driver tries again',retryOther:'Another driver',closeO:'Returned to shop',c_retry_same:'The same driver keeps the order and tries again. Call the customer and the driver first.',c_retry_other:'The order goes back to the drivers as ready at the shop. Make sure the products are back at the shop first.',c_close:'The order is closed. The customer pays nothing and nothing is counted on the driver. This cannot be undone.',attempts:'Failed attempts',custKm:'Max distance, customer (km)',drvKm:'Max distance, driver (km)',center:'Area center',setCenter:'Set the area center on the map',changeCenter:'Change the area center',areaOn:'Delivery is on in this area',on:'On',off:'Off',edit:'Edit',del:'Delete',onMap:'Show on map',area:'Area',location:'Location',noLoc:'Not set: cannot receive orders',setLoc:'Set location',changeLoc:'Change location',km:'km',areaShops:'Shops',
+c_delArea:'Shops in this area move to the nearest other area, with its fee and distances.',bad_area:'Check the name, prices and distances. The minimum and maximum must be in steps of 0.25, and the maximum cannot be below the minimum.',last_area:'At least one area must stay. You can switch it off instead.',need_location:'Set the center on the map first.',
+done:'Saved',deniedT:'This account is not an admin',deniedX:'You are logged in as {e}. Log out, then log in with the admin account.',setupT:'The database is not ready',setupX:'Run update4.sql in Supabase, then try again.',errT:'Could not load',
 e_net:'No connection. Check your internet and try again.',e_login:'Wrong email or password.',e_banned:'This account is blocked.',e_unconfirmed:'This email is not confirmed yet.',e_other:'Something went wrong: ',not_admin:'This account is not an admin.',owner_blocked:'The shop owner is blocked. Unblock them first.',not_found:'Not found. Refresh the page.',not_saved:'The change was not saved.',is_admin:'Admin accounts cannot be changed here.',has_shop:'They have an approved shop. Stop the shop first.',has_delivery:'They have an unfinished delivery. Wait until it is delivered.',role_not_allowed:'This role is not allowed.'}};
 
 const $=id=>document.getElementById(id);
@@ -208,6 +227,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let user=null,view='loading',tab='orders',problem=null;
+let cash=null;
 let O={orders:[],late:[],active:0},orderView='active',oMore=false,orderReq=0,knownLate=null;
 let areas=[],shops=[],shopFilter='waiting',users=[],roleFilter='',hasMore=false,userReq=0;
 
@@ -232,7 +252,7 @@ const tel=p=>p?`<a href="tel:${esc(String(p).replace(/[^\d+]/g,''))}"><bdi dir="
 
 function render(){
   document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
-  $('oSearch').placeholder=t('oSearch');$('oSearch').setAttribute('aria-label',t('oSearch'));$('orders').hidden=view!=='app'||tab!=='orders';
+  $('oSearch').placeholder=t('oSearch');$('oSearch').setAttribute('aria-label',t('oSearch'));$('orders').hidden=view!=='app'||tab!=='orders';$('cash').hidden=view!=='app'||tab!=='cash';
   document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
   $('lang').textContent=lang==='ar'?'English':'العربية';
   $('search').placeholder=t('search');$('search').setAttribute('aria-label',t('search'));
@@ -247,19 +267,29 @@ function render(){
     $('deniedText').textContent=kind==='err'?errText(problem):t(kind+'X').replace('{e}',user?.email||'');
   }
   renderAlarm();
-  if(view==='app'){renderOrders();renderShops();renderUsers();renderAreas()}
+  if(view==='app'){renderOrders();renderCash();renderShops();renderUsers();renderAreas()}
 }
 function chips(el,list,cur){el.innerHTML=list.map(([v,l])=>`<button class="chip" data-v="${v}" aria-pressed="${v===cur}">${l}</button>`).join('')}
 
 const stamp=d=>new Date(d).toLocaleString(lang==='ar'?'ar-LB-u-nu-latn':'en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const usd=n=>`<bdi dir="ltr">$${Number(n||0).toFixed(2)}</bdi>`;
+
+/* ---------- LL prices, call and WhatsApp (same code in all pages) ---------- */
+const ll=(usd,rate)=>Number(rate)?(Math.round(Number(usd||0)*Number(rate)/1000)*1000).toLocaleString('en-US')+(document.documentElement.lang==='en'?' LL':' ل.ل.'):'';
+const dig=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d+]/g,'');
+// Lebanese numbers are often written without the country code: 03 123 456 becomes 961 3 123 456
+function waNum(p){let d=dig(p),intl=/^(\+|00)/.test(d);d=d.replace(/\D/g,'').replace(/^00/,'');if(!intl&&!/^961\d{7,8}$/.test(d)){d=d.replace(/^0/,'');if(d.length===7||d.length===8)d='961'+d}return d.length>=10&&d.length<=15?d:''}
+function contact(label,phone,wa,words,id){const n=waNum(wa||phone),T=dig(phone);if(!T&&!n)return'';
+  return`<div class="ct"><span>${label}</span>${T?`<a href="tel:${T}">📞 ${words[0]}</a>`:''}${n?`<a class="w" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('#'+String(id).slice(0,6)+' ')}">💬 ${words[1]}</a>`:''}</div>`}
+const two=(n,r)=>`${usd(n)}${Number(r)?` <span class="llp"><bdi>${ll(n,r)}</bdi></span>`:''}`;
 function renderAlarm(){
   const n=view==='app'?O.late.length:0;
   document.title=(n?`(${n}) `:'')+t('title');
   $('alarm').hidden=$('lateCount').hidden=!n;$('alarm').textContent=t('alarm').replace('{n}',n);$('lateCount').textContent=n;
 }
 function renderOrders(){
-  $('sound').textContent=t(soundOn?'soundOn':'soundOff');
+  $('sound').textContent=t(ring.isOn()||soundOn?'ringOn':'ringOff');
+  $('pushBtn').textContent=push.label();
   $('lateBtn').textContent=t('lateBtn').replace('{a}',O.late_shop_min??'').replace('{b}',O.late_driver_min??'');
   chips($('orderChips'),['active','delivered','cancelled'].map(v=>[v,t('o_'+v)+(v==='active'?` (${O.active})`:'')]),orderView);
   $('oMore').hidden=!oMore;
@@ -269,10 +299,20 @@ function renderOrders(){
     const call=(k,p)=>p?`<a class="btn" href="tel:${esc(String(p).replace(/[^\d+]/g,''))}">📞 ${t(k)}</a>`:'';
     const calls=call('customer',o.customer_phone)+call('shop',o.shop_phone)+call('driver',o.driver_phone);
     return `<article class="card ${o.late?'late':''}"><div class="top"><h2><bdi dir="ltr">#${esc(String(o.id).slice(0,6))}</bdi> · <bdi>${esc(o.shop_name)}</bdi></h2><span class="tag ${cls}">${t('st_'+o.status)}</span></div>
-    ${o.late?`<p class="why">${t(o.status==='placed'?'w_shop':'w_driver').replace('{n}',o.waiting_min)}</p>`:''}
-    <dl>${row('customer',[o.customer_name?`<bdi>${esc(o.customer_name)}</bdi>`:'',tel(o.customer_phone)].filter(Boolean).join('<br>'))}${row('address',esc(o.delivery_address)+(o.lat!=null?` · ${mapLink(o.lat,o.lng)}`:''))}${row('driver',o.driver_id?`<bdi>${esc(o.driver_name)}</bdi>`:open?t('noDriver'):'')}${row('items',o.items.map(i=>`${esc(i.quantity)} × <bdi>${esc(i.name)}</bdi>`).join('<br>'))}${row('custom',esc(o.custom_order_text))}${row('notes',esc(o.notes))}${row('total',`<b>${usd(o.total_usd)}</b> (${t('withFee')} ${usd(o.delivery_fee_usd)})`)}${row('time',stamp(o.created_at))}${o.cancelled_by?row('by',t('by_'+o.cancelled_by)):''}</dl>
+    ${o.late?`<p class="why">${o.status==='failed'?t('w_failed').replace('{r}',t('f_'+o.fail_reason)):t(o.status==='placed'?'w_shop':'w_driver').replace('{n}',o.waiting_min)}</p>`:''}
+    <dl>${row('customer',[o.customer_name?`<bdi>${esc(o.customer_name)}</bdi>`:'',tel(o.customer_phone)].filter(Boolean).join('<br>'))}${row('address',esc(o.delivery_address)+(o.lat!=null?` · ${mapLink(o.lat,o.lng)}`:''))}${row('driver',o.driver_id?`<bdi>${esc(o.driver_name)}</bdi>`:open?t('noDriver'):'')}${row('items',o.items.map(i=>`${esc(i.quantity)} × <bdi>${esc(i.name)}</bdi>`).join('<br>'))}${row('custom',esc(o.custom_order_text))}${row('notes',esc(o.notes))}${row('total',`<b>${two(o.total_usd,o.lbp_rate)}</b><br>${t('withFee')} ${usd(o.delivery_fee_usd)}`)}${row('time',stamp(o.created_at))}${o.status==='cancelled'&&o.fail_reason?row('why',t('st_failed')+': '+t('f_'+o.fail_reason)):o.cancelled_by?row('by',t('by_'+o.cancelled_by)):''}${o.cancel_reason?row('why',o.cancel_reason==='other'?`<bdi>${esc(o.cancel_note)}</bdi>`:t('r_'+o.cancel_reason)):''}${o.fail_count?row('attempts',String(o.fail_count)):''}</dl>
     ${calls?`<div class="acts calls">${calls}</div>`:''}
-    ${open?`<div class="acts">${o.driver_id?b('deliverO','deliverO','main'):''}${o.driver_id&&o.status==='ready'?b('release','release',''):''}${b('cancelOrder','cancelOrder','bad')}</div>`:''}</article>`}).join(''):`<p class="empty">${t('none_o')}</p>`;
+    ${o.status==='failed'?`<div class="acts">${b('retrySame','retrySame','main')}${b('retryOther','retryOther','')}${b('closeO','closeO','bad')}</div>`:open?`<div class="acts">${o.driver_id&&['ready','picked_up'].includes(o.status)?b('deliverO','deliverO','main'):''}${o.driver_id&&o.status!=='picked_up'?b('release','release',''):''}${b('cancelOrder','cancelOrder','bad')}</div>`:''}</article>`}).join(''):`<p class="empty">${t('none_o')}</p>`;
+}
+function renderCash(){
+  const c=cash||{owed:[],fees:[],payments:[]},w=c.payments.filter(p=>p.status==='paid'),h=c.payments.filter(p=>p.status!=='paid');
+  $('payCount').hidden=!w.length;$('payCount').textContent=w.length;
+  const none=k=>`<p class="card" style="color:var(--muted)">${t(k)}</p>`,nm=x=>`<bdi>${esc(x)}</bdi>`;
+  const pay=p=>`<article class="card"><div class="top"><h2>${nm(p.driver)} ${lang==='ar'?'←':'→'} ${nm(p.shop)}</h2><div style="text-align:end"><b class="big">${usd(p.amount)}</b>${p.lbp!=null?`<div class="llp"><bdi>${ll(p.lbp,1)}</bdi></div>`:''}</div></div><span class="tag ${p.status==='received'?'ok':p.status==='paid'?'warn':'bad'}">${t('p_'+p.status)}</span><dl>${row('nOrders',String(p.n))}${row('paidAt',stamp(p.created_at))}${p.answered_at?row('answeredAt',stamp(p.answered_at)):''}</dl></article>`;
+  $('cash').innerHTML=`<h2 class="sec" style="margin-top:0">${t('owedT')}</h2>`+(c.owed.length?`<div class="card top"><b style="flex:1">${t('sumOwed')}</b><b class="big">${usd(c.owed.reduce((a,x)=>a+Number(x.owed),0))}</b></div>`+c.owed.map(x=>`<article class="card"><div class="top"><h2>${nm(x.driver)}</h2><div style="text-align:end"><b class="big" style="color:var(--bad)">${usd(x.owed)}</b><div class="llp"><bdi>${ll(x.lbp,1)}</bdi></div></div></div><dl>${row('owesTo',nm(x.shop))}${row('nOrders',String(x.n))}${row('since',stamp(x.oldest))}${row('driver',tel(x.driver_phone))}${row('shop',tel(x.shop_phone))}</dl></article>`).join(''):none('owedNone'))
+  +`<h2 class="sec">${t('waitT')}</h2>`+(w.map(pay).join('')||none('waitNone'))
+  +`<h2 class="sec">${t('feesT')}</h2>`+(c.fees.map(x=>`<article class="card"><div class="top"><h2>${nm(x.driver)}</h2></div><dl>${row('today',`<b>${usd(x.today)}</b>`)}${row('allT',`<b>${usd(x.all)}</b>`)}${row('nOrders',String(x.n))}</dl></article>`).join('')||none('feesNone'))
+  +`<h2 class="sec">${t('histT')}</h2>`+(h.map(pay).join('')||none('histNone'));
 }
 function renderShops(){
   const n=s=>shops.filter(x=>x.state===s).length;
@@ -288,9 +328,13 @@ function renderShops(){
     <div class="acts">${acts}${b('shoploc',s.lat==null?'setLoc':'changeLoc','')}</div></article>`}).join(''):`<p class="empty">${t('none_'+shopFilter)}</p>`;
 }
 const mapLink=(a,b)=>`<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${a},${b}">${t('onMap')}</a>`;
+// Same rule as the database: minimum + km x price, nearest $0.25, never above the maximum
+const feeFor=(min,per,max,km)=>Math.min(max,Math.max(min,Math.round((+min+km*per)*4+1e-9)/4));
+const feeExample=(min,per,max)=>[1,3,6].map(k=>`<span style="white-space:nowrap">${k} ${t('km')}: ${usd(feeFor(+min,+per,+max,k))}</span>`).join(' · ');
 function renderAreas(){
+  if(document.activeElement!==$('rate')&&O.lbp_rate)$('rate').value=Number(O.lbp_rate);
   $('areaList').innerHTML=areas.map(a=>`<article class="card"><div class="top"><h2><bdi>${esc(a.name)}</bdi></h2><span class="tag ${a.is_active?'ok':'bad'}">${t(a.is_active?'on':'off')}</span></div>
-    <dl>${row('fee',`<b dir="ltr">$${Number(a.fee_usd).toFixed(2)}</b>`)}${row('custKm',`<b>${Number(a.customer_km)}</b>`)}${row('drvKm',`<b>${Number(a.driver_km)}</b>`)}${row('center',mapLink(a.center_lat,a.center_lng))}${row('areaShops',String(a.shops))}</dl>
+    <dl>${row('feeRow',`<b>${usd(a.fee_usd)} – ${usd(a.max_fee_usd)}</b><br>${feeExample(a.fee_usd,a.per_km_usd,a.max_fee_usd)}`)}${row('perKm',`<b>${usd(a.per_km_usd)}</b>`)}${row('custKm',`<b>${Number(a.customer_km)}</b>`)}${row('drvKm',`<b>${Number(a.driver_km)}</b>`)}${row('center',mapLink(a.center_lat,a.center_lng))}${row('areaShops',String(a.shops))}</dl>
     <div class="acts"><button class="btn main" data-act="editArea" data-id="${esc(a.id)}">${t('edit')}</button>${areas.length>1?`<button class="btn bad" data-act="delArea" data-id="${esc(a.id)}">${t('del')}</button>`:''}</div></article>`).join('');
 }
 function renderUsers(){
@@ -313,8 +357,130 @@ async function loadOrders(add,tick){
   // Alert once for every order that has just become late
   const fresh=O.late.some(id=>!knownLate||!knownLate.has(id));knownLate=new Set(O.late);
   if(fresh)alertLate();
+  ring.update(O.new||[],!!user);
 }
+async function loadCash(){cash=await rpc('admin_cash')}
 async function ordersOnly(add){try{await loadOrders(add);renderAlarm();renderOrders()}catch(e){toast(errText(e))}}
+/* ---------- new-order sound (same code in the merchant and admin pages) ----------
+   Repeats until someone opens the order or presses Stop. Works only while the page is open and the screen is on.
+   The settings and the chosen sound file stay on this phone. */
+const RGT={ar:{newO:'🔔 طلب جديد!',show:'عرض الطلب',stop:'إيقاف الصوت',unlock:'🔇 اضغط هنا لتفعيل صوت الطلبات الجديدة',title:'صوت الطلبات الجديدة',on:'تشغيل الصوت عند وصول طلب جديد',bell:'جرس',phone:'رنين هاتف',siren:'إنذار قوي',file:'ملف من هاتفي',pick:'اختر ملفاً صوتياً',vol:'مستوى الصوت',test:'▶ تجربة',testStop:'■ إيقاف',close:'تم',note:'يعمل الصوت فقط عندما تكون هذه الصفحة مفتوحة والشاشة مضاءة. ارفع صوت الهاتف، وعلى iPhone ألغِ الوضع الصامت.',big:'الملف كبير. اختر ملفاً أصغر من 3 ميغابايت.',bad:'لا يمكن تشغيل هذا الملف. جرّب ملف MP3.',none:'لم تختر ملفاً بعد.'},
+en:{newO:'🔔 New order!',show:'Show order',stop:'Stop sound',unlock:'🔇 Tap here to turn on the new order sound',title:'New order sound',on:'Play a sound when a new order arrives',bell:'Bell',phone:'Phone ring',siren:'Loud alarm',file:'File from my phone',pick:'Choose a sound file',vol:'Volume',test:'▶ Test',testStop:'■ Stop',close:'Done',note:'The sound works only while this page is open and the screen is on. Turn up the phone volume. On iPhone, switch off silent mode.',big:'This file is too big. Choose one under 3 MB.',bad:'This file cannot be played. Try an MP3 file.',none:'You have not chosen a file yet.'}};
+function makeRing(page,getLang,onShow){
+  const w=k=>(RGT[getLang()]||RGT.ar)[k],read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const cfg={on:true,tone:'bell',vol:.9,name:'',...read('ring_'+page,{})};let seen=read('ring_seen_'+page,[]);
+  let ctx=null,out=null,timer=null,src=null,nodes=[],buf=null,ids=[],ringing=false,testing=false,active=false;
+  const save=()=>write('ring_'+page,{on:cfg.on,tone:cfg.tone,vol:cfg.vol,name:cfg.name});
+  const disk=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('ring',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onerror=()=>no(q.error);
+    q.onsuccess=()=>{const tx=q.result.transaction('f',mode),r=fn(tx.objectStore('f'));tx.oncomplete=()=>{q.result.close();ok(r.result)};tx.onerror=()=>{q.result.close();no(tx.error)}}});
+  const ready=()=>!!ctx&&ctx.state==='running';
+  async function loadFile(){if(buf||!ctx)return buf;try{const d=await disk('readonly',s=>s.get(page));if(d)buf=await ctx.decodeAudioData(d.slice(0))}catch(e){buf=null}return buf}
+  async function wake(){
+    try{if(!ctx){ctx=new(window.AudioContext||window.webkitAudioContext)();out=ctx.createGain();const c=ctx.createDynamicsCompressor();out.connect(c);c.connect(ctx.destination);ctx.onstatechange=()=>{if(ready()&&ringing&&!timer&&!src)sound();bar()}}
+      if(ctx.state!=='running')await ctx.resume()}catch(e){}
+    if(ready()&&ringing&&!timer&&!src)sound();bar();
+  }
+  function note(f,at,len,type='triangle',to){const o=ctx.createOscillator(),g=ctx.createGain(),s=ctx.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.linearRampToValueAtTime(to,s+len);
+    g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.9,s+.015);if(type==='triangle')g.gain.exponentialRampToValueAtTime(.01,s+len);else{g.gain.setValueAtTime(.9,s+len-.03);g.gain.linearRampToValueAtTime(0,s+len)}
+    o.connect(g);g.connect(out);o.start(s);o.stop(s+len+.02);nodes.push(o);o.onended=()=>{nodes=nodes.filter(n=>n!==o)}}
+  const tones={bell(){[[1319,0],[1047,.28],[1319,.9],[1047,1.18]].forEach(([f,a])=>{note(f,a,.8);note(f*2,a,.4)})},
+    phone(){for(let i=0;i<16;i++)note(i%2?1180:940,i*.06,.06,'square');for(let i=0;i<16;i++)note(i%2?1180:940,1.25+i*.06,.06,'square')},
+    siren(){for(let i=0;i<4;i++)note(650,i*.5,.48,'sawtooth',1500)}};
+  async function sound(){
+    hush();if(!ready())return;out.gain.value=cfg.vol;
+    if(cfg.tone==='file'){const mine=timer=setTimeout(()=>{},1e6);const b=await loadFile();if(timer!==mine)return;clearTimeout(mine);timer=null;
+      if(b){src=ctx.createBufferSource();src.buffer=b;src.loop=true;src.connect(out);src.start();return}}
+    const play=tones[cfg.tone]||tones.bell;play();timer=setInterval(play,2700)}
+  function hush(){clearInterval(timer);clearTimeout(timer);timer=null;if(src){try{src.stop()}catch(e){}src=null}nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[]}
+  const b=document.createElement('div');b.id='ringbar';b.hidden=true;b.setAttribute('role','alert');
+  const st=document.createElement('style');st.textContent=`#ringbar{position:fixed;inset:0 0 auto;z-index:60;background:#b3261e;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;box-shadow:0 4px 18px #0005;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700}#ringbar[hidden]{display:none}#ringbar.q{background:#231815}#ringbar b{flex:1 1 130px;font-size:17px}#ringbar button{min-height:44px;border:0;border-radius:10px;padding:0 14px;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#ringbar button.s{background:#ffffff2e;color:#fff}#ringbar button.u{flex:1;background:none;color:#fff}
+#rg{margin:auto;border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:#1b1f24;background:#fff;font:inherit;font-size:16px}#rg::backdrop{background:#0009}#rg h2{margin:0 0 12px;font-size:19px}#rg label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-size:16px;font-weight:600}#rg input[type=checkbox],#rg input[type=radio]{width:22px;height:22px;min-height:0;flex:none;margin:0;padding:0;accent-color:#b3261e}#rg input[type=range]{flex:1;width:auto;min-height:0;padding:0;border:0;accent-color:#b3261e}#rg .r{display:flex;gap:8px;margin-top:12px}#rg .r button,#rg .f{flex:1;min-height:48px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#rg .f{width:100%}#rg .r .k{background:#1b1f24;color:#fff}#rg p{margin:10px 0 0;font-size:14px;color:#5b6270}#rg .e{color:#b3261e;font-weight:600}#rg .e:empty{display:none}`;
+  document.head.append(st);document.body.append(b);
+  function bar(){
+    const fresh=ids.filter(i=>!seen.includes(i)).length,lock=active&&cfg.on&&!ready();
+    b.hidden=!(ringing||lock);b.className=ringing?'':'q';b.dir=getLang()==='en'?'ltr':'rtl';
+    const html=ringing?`<b>${w('newO')}${fresh>1?` (${fresh})`:''}</b><button data-r="show">${w('show')}</button><button class="s" data-r="stop">${w('stop')}</button>`:lock?`<button class="u" data-r="unlock">${w('unlock')}</button>`:'';
+    if(b.dataset.h!==html){b.dataset.h=html;b.innerHTML=html}
+  }
+  function check(){const want=active&&cfg.on&&ids.some(i=>!seen.includes(i));
+    if(want&&!ringing){ringing=true;try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}if(!testing)sound()}else if(!want&&ringing){ringing=false;if(!testing)hush()}bar()}
+  function seenAll(){seen=[...new Set([...seen,...ids])].slice(-400);write('ring_seen_'+page,seen);check()}
+  b.onclick=e=>{const r=e.target.dataset.r;if(r==='show'){seenAll();onShow()}else if(r==='stop')seenAll()};
+  addEventListener('pointerup',()=>{if(cfg.on&&active)wake()},true);addEventListener('keyup',()=>{if(cfg.on&&active)wake()},true);
+  function open(extra){
+    const d=document.createElement('dialog');d.id='rg';d.dir=getLang()==='en'?'ltr':'rtl';
+    d.innerHTML=`<h2>${w('title')}</h2><label><input type="checkbox" class="on">${w('on')}</label>${['bell','phone','siren','file'].map(k=>`<label><input type="radio" name="rgt" value="${k}">${w(k)}</label>`).join('')}
+    <button type="button" class="f">🎵 ${w('pick')}</button><input type="file" accept="audio/*" hidden><p class="n" style="overflow-wrap:anywhere"></p><p class="e" role="alert"></p>
+    <label>${w('vol')}<input type="range" class="v" min="10" max="100" step="5"></label>${extra?`<label><input type="checkbox" class="x">${extra.label}</label>`:''}
+    <p>${w('note')}</p><div class="r"><button type="button" class="t"></button><button type="button" class="k">${w('close')}</button></div>`;
+    const q=s=>d.querySelector(s),inp=q('input[type=file]');let stopT;
+    const draw=()=>{q('.on').checked=cfg.on;d.querySelectorAll('[name=rgt]').forEach(r=>r.checked=r.value===cfg.tone);q('.f').hidden=q('.n').hidden=cfg.tone!=='file';q('.n').textContent=cfg.name||w('none');q('.v').value=Math.round(cfg.vol*100);q('.t').textContent=w(testing?'testStop':'test')};
+    const end=()=>{clearTimeout(stopT);if(!testing)return;testing=false;hush();if(ringing)sound();draw()};
+    const test=async()=>{testing=true;draw();await wake();sound();clearTimeout(stopT);stopT=setTimeout(end,6000)};
+    q('.on').onchange=e=>{cfg.on=e.target.checked;save();check();if(cfg.on)wake()};
+    d.querySelectorAll('[name=rgt]').forEach(r=>r.onchange=()=>{cfg.tone=r.value;save();q('.e').textContent='';draw();if(r.value!=='file'||cfg.name)test();else end()});
+    q('.v').oninput=e=>{cfg.vol=e.target.value/100;save();if(out)out.gain.value=cfg.vol};
+    q('.t').onclick=()=>testing?end():test();q('.f').onclick=()=>inp.click();q('.k').onclick=()=>d.close();
+    inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;q('.e').textContent='';if(f.size>3*1024*1024){q('.e').textContent=w('big');return}
+      await wake();try{const data=await f.arrayBuffer(),b2=await ctx.decodeAudioData(data.slice(0));await disk('readwrite',s=>s.put(data,page));buf=b2;cfg.name=f.name;save();draw();test()}catch(e){q('.e').textContent=w('bad')}};
+    if(extra){q('.x').checked=extra.get();q('.x').onchange=e=>extra.set(e.target.checked)}
+    d.onclose=()=>{end();d.remove()};draw();document.body.append(d);d.showModal();
+  }
+  return{open,seenAll,refresh:bar,update(list,on){ids=list;active=on;check()},isOn:()=>cfg.on,state:()=>({ringing,playing:!!(timer||src),ready:ready(),cfg})};
+}
+
+const ring=makeRing('admin',()=>lang,()=>{tab='orders';orderView='active';$('oSearch').value='';render();scrollTo(0,0);ordersOnly()});
+/* ---------- phone notifications when the page is closed (same code in the merchant and admin pages) ---------- */
+const PNT={ar:{btn:'📲 إشعارات الهاتف',title:'إشعارات الهاتف',why:'تصلك رسالة على هذا الهاتف عند كل طلب جديد، حتى لو كانت الصفحة مغلقة والشاشة مطفأة. الصوت هو صوت الإشعارات في هاتفك.',isOn:'✓ الإشعارات تعمل على هذا الهاتف',isOff:'الإشعارات متوقفة على هذا الهاتف',on:'تشغيل الإشعارات',off:'إيقاف الإشعارات',test:'إرسال إشعار تجريبي',sent:'أُرسل الإشعار. أغلق الصفحة أو أطفئ الشاشة، وسيصل خلال ثوانٍ. إذا لم يصل خلال دقيقة، تحقق من إعدادات إشعارات المتصفح في الهاتف.',wait:'لحظة…',close:'إغلاق',
+denied:'الإشعارات ممنوعة لهذه الصفحة. اسمح بها من إعدادات المتصفح: الإعدادات ثم إعدادات المواقع ثم الإشعارات. بعدها افتح الصفحة من جديد.',no:'هذا المتصفح لا يدعم الإشعارات. استخدم Chrome على Android، أو Safari على iPhone.',
+ios:'على iPhone، أضف الصفحة إلى الشاشة الرئيسية أولاً:',iosL:['افتح هذه الصفحة في Safari.','اضغط زر المشاركة (المربع مع السهم).','اختر «إضافة إلى الشاشة الرئيسية».','افتح التطبيق من الأيقونة الجديدة وسجّل الدخول.','ارجع إلى هنا واضغط «تشغيل الإشعارات».'],setup:'خدمة الإرسال غير جاهزة بعد. يجب إنشاء الدالة push في Supabase أولاً.',err:'لم ينجح الأمر. تحقق من الإنترنت وحاول مجدداً.'},
+en:{btn:'📲 Phone notifications',title:'Phone notifications',why:'You get a message on this phone for each new order, even when the page is closed and the screen is off. It uses your phone\'s own notification sound.',isOn:'✓ Notifications are on for this phone',isOff:'Notifications are off on this phone',on:'Turn on notifications',off:'Turn off notifications',test:'Send a test notification',sent:'Sent. Close the page or turn off the screen, and it should arrive in a few seconds. If nothing arrives in a minute, check the browser\'s notification settings on the phone.',wait:'One moment…',close:'Close',
+denied:'Notifications are blocked for this page. Allow them in the browser: Settings, then Site settings, then Notifications. Then open the page again.',no:'This browser does not support notifications. Use Chrome on Android, or Safari on iPhone.',
+ios:'On iPhone, first add this page to the Home Screen:',iosL:['Open this page in Safari.','Tap the Share button (the square with an arrow).','Choose “Add to Home Screen”.','Open the app from the new icon and log in.','Come back here and tap “Turn on notifications”.'],setup:'The sending service is not ready yet. The function named push must first be created in Supabase.',err:'That did not work. Check your internet and try again.'}};
+function makePush(sb,getLang,base,key){
+  const w=k=>(PNT[getLang()]||PNT.ar)[k],can='serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+  const call=async(n,a)=>{const{data,error}=await sb.rpc(n,a);if(error)throw error;return data};
+  const reg=async()=>{await navigator.serviceWorker.register('/sw.js');return navigator.serviceWorker.ready};
+  const current=async()=>{if(!can)return null;const r=await navigator.serviceWorker.getRegistration('/');return r?r.pushManager.getSubscription():null};
+  const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const save=s=>{const j=s.toJSON();return call('push_on',{p_endpoint:s.endpoint,p_p256dh:j.keys.p256dh.replace(/=+$/,''),p_auth:j.keys.auth.replace(/=+$/,''),p_lang:getLang()})};
+  const flag=v=>{try{if(v===undefined)return localStorage.getItem('push_user');v?localStorage.setItem('push_user',v):localStorage.removeItem('push_user')}catch(e){return null}};
+  async function serverKey(){let k=await call('push_public_key');
+    if(!k){try{await fetch(base+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},body:'{"init":true}'})}catch(e){}k=await call('push_public_key')}
+    if(!k)throw new Error('setup');return k}
+  async function turnOn(uid){
+    const r=await reg(),k=bytes(await serverKey());let s=await r.pushManager.getSubscription();
+    if(s){const old=s.options&&s.options.applicationServerKey;if(!old||b64(old)!==b64(k)){await s.unsubscribe();s=null}}
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k});
+    await save(s);flag(uid);return s}
+  const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+  // Before logging out: this phone must stop receiving the orders of this account
+  async function logout(){if(!flag())return;flag('');try{const s=await current();if(s){await Promise.race([call('push_off',{p_endpoint:s.endpoint}),new Promise(r=>setTimeout(r,3000))]);await s.unsubscribe()}}catch(e){}}
+  // On opening the page: keep the registration fresh
+  async function sync(uid){if(!can||!uid||flag()!==uid||Notification.permission!=='granted')return;try{await turnOn(uid)}catch(e){}}
+  async function open(uid){
+    const d=document.createElement('dialog');d.id='pn';d.dir=getLang()==='en'?'ltr':'rtl';
+    d.innerHTML=`<style>#pn{margin:auto;border:0;border-radius:18px;padding:20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;color:#1b1f24;background:#fff;font:inherit;font-size:16px;line-height:1.55}#pn::backdrop{background:#0009}#pn h2{margin:0 0 8px;font-size:19px}#pn p{margin:0 0 12px}#pn ol{margin:0 0 14px;padding-inline-start:22px}#pn li{margin-bottom:4px}#pn button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;border:1px solid #d5d9de;background:#fff;color:#1b1f24;font:inherit;font-weight:700;cursor:pointer}#pn button.k{background:#1b1f24;color:#fff}#pn button:disabled{opacity:.5}#pn .m{font-weight:600}#pn .m:empty{display:none}</style><h2>${w('title')}</h2><div class="c"></div><p class="m" role="status"></p><button type="button" class="x">${w('close')}</button>`;
+    const c=d.querySelector('.c'),say=m=>d.querySelector('.m').textContent=m||'';
+    d.querySelector('.x').onclick=()=>d.close();d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+    const act=fn=>async()=>{c.querySelectorAll('button').forEach(b=>b.disabled=true);say(w('wait'));let m='';try{m=await fn()}catch(e){m=w(e.message==='setup'?'setup':'err');console.error(e)}await draw();say(m)};
+    async function draw(){
+      if(!can){const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+        c.innerHTML=ios?`<p>${w('ios')}</p><ol>${w('iosL').map(x=>`<li>${x}</li>`).join('')}</ol>`:`<p>${w('no')}</p>`;return}
+      let s=null;try{s=await current()}catch(e){}
+      const on=!!s&&flag()===uid&&Notification.permission==='granted';
+      c.innerHTML=`<p>${w('why')}</p>`+(Notification.permission==='denied'?`<p style="color:#b3261e;font-weight:600">${w('denied')}</p>`:`<p style="font-weight:700;color:${on?'#17703f':'#8a5200'}">${w(on?'isOn':'isOff')}</p>`+(on?`<button type="button" class="k" data-p="test">${w('test')}</button><button type="button" data-p="off">${w('off')}</button>`:`<button type="button" class="k" data-p="on">${w('on')}</button>`));
+      const q=k=>c.querySelector(`[data-p=${k}]`);
+      if(q('on'))q('on').onclick=()=>{const ask=Notification.requestPermission();act(async()=>{if(await ask!=='granted')return'';await turnOn(uid);return''})()};
+      if(q('test'))q('test').onclick=act(async()=>{await call('push_test',{p_endpoint:s.endpoint});return w('sent')});
+      if(q('off'))q('off').onclick=act(async()=>{await logout();return''});
+    }
+    await draw();
+  }
+  return{open,logout,sync,label:()=>w('btn')};
+}
+
+const push=makePush(db,()=>lang,SUPABASE_URL,SUPABASE_KEY);
 // Sound works only while this page is open, and browsers need one tap on the page before they allow it
 let soundOn=store.get('admin_sound')==='1',audio=null;
 function wake(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}}
@@ -339,13 +505,13 @@ async function loadUsers(add){
 }
 async function start(){
   view='loading';render();
-  try{await Promise.all([loadOrders(),loadShops(),loadAreas(),loadUsers()]);view='app'}
+  try{await Promise.all([loadOrders(),loadCash(),loadShops(),loadAreas(),loadUsers()]);view='app';push.sync(user?.id)}
   catch(e){problem=e;view='denied'}
   if(!user)view='login';
   render();
 }
 async function reload(quiet){
-  try{await Promise.all([loadOrders(),loadShops(),loadAreas(),loadUsers()]);if(view==='app')render()}
+  try{await Promise.all([loadOrders(),loadCash(),loadShops(),loadAreas(),loadUsers()]);if(view==='app')render()}
   catch(e){if(!quiet)toast(errText(e))}
 }
 async function usersOnly(add){try{await loadUsers(add);renderUsers()}catch(e){toast(errText(e))}}
@@ -387,9 +553,14 @@ function centerLabel(){$('aCenter').textContent=areaPt?'✓ '+t('changeCenter'):
 function editArea(a){
   areaId=a?a.id:null;areaPt=a?{lat:a.center_lat,lng:a.center_lng}:null;
   $('areaTitle').textContent=a?a.name:t('addArea');$('aName').value=a?a.name:'';
-  $('aFee').value=a?Number(a.fee_usd):'';$('aCust').value=a?Number(a.customer_km):6;$('aDrv').value=a?Number(a.driver_km):6;
+  $('aFee').value=a?Number(a.fee_usd):1.5;$('aPer').value=a?Number(a.per_km_usd):.25;$('aMax').value=a?Number(a.max_fee_usd):3;feeShow();$('aCust').value=a?Number(a.customer_km):6;$('aDrv').value=a?Number(a.driver_km):6;
   $('aOn').checked=a?a.is_active:true;$('areaMsg').hidden=true;centerLabel();$('areaDlg').showModal();
 }
+function feeShow(){const a=+$('aFee').value,b=+$('aPer').value,c=+$('aMax').value;$('feeEx').innerHTML=c>=a?t('feeEx')+feeExample(a,b,c):t('bad_area')}
+['aFee','aPer','aMax'].forEach(k=>$(k).oninput=feeShow);
+$('rateForm').onsubmit=async e=>{e.preventDefault();$('rateSave').disabled=true;$('rateMsg').hidden=true;
+  try{await rpc('admin_set_rate',{p_rate:+$('rate').value});$('rate').blur();toast(t('done'));await ordersOnly();renderAreas()}catch(x){$('rateMsg').textContent=errText(x);$('rateMsg').hidden=false}
+  $('rateSave').disabled=false};
 $('addArea').onclick=()=>editArea();
 $('areaNo').onclick=()=>$('areaDlg').close();
 $('aCenter').onclick=async()=>{const c=areas[0],p=await pickPoint({lang,title:t('center'),at:areaPt,center:c&&{lat:c.center_lat,lng:c.center_lng}});if(p){areaPt=p;centerLabel()}};
@@ -397,7 +568,7 @@ $('areaForm').onsubmit=async e=>{
   e.preventDefault();$('areaSave').disabled=true;$('areaMsg').hidden=true;
   try{
     if(!areaPt)throw new Error('need_location');
-    await rpc('admin_save_area',{p_id:areaId,p_name:$('aName').value,p_lat:areaPt.lat,p_lng:areaPt.lng,p_fee:+$('aFee').value,p_customer_km:+$('aCust').value,p_driver_km:+$('aDrv').value,p_active:$('aOn').checked});
+    await rpc('admin_save_area',{p_id:areaId,p_name:$('aName').value,p_lat:areaPt.lat,p_lng:areaPt.lng,p_fee:+$('aFee').value,p_per_km:+$('aPer').value,p_max_fee:+$('aMax').value,p_customer_km:+$('aCust').value,p_driver_km:+$('aDrv').value,p_active:$('aOn').checked});
     $('areaDlg').close();toast(t('done'));await reload();
   }catch(x){$('areaMsg').textContent=errText(x);$('areaMsg').hidden=false}
   $('areaSave').disabled=false;
@@ -408,9 +579,10 @@ async function shopLocation(s){
   try{await rpc('admin_set_shop_location',{p_shop:s.id,p_lat:p.lat,p_lng:p.lng});toast(t('done'));await reload()}catch(e){toast(errText(e))}
 }
 
-$('sound').onclick=()=>{soundOn=!soundOn;store.set('admin_sound',soundOn?'1':'0');
-  if(soundOn){beep();toast(t('soundT'));try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}}
-  renderOrders()};
+$('pushBtn').onclick=()=>push.open(user.id);
+$('sound').onclick=()=>{ring.open({label:t('lateSnd'),get:()=>soundOn,set(v){soundOn=v;store.set('admin_sound',v?'1':'0');
+  if(v){beep();toast(t('soundT'));try{window.Notification&&Notification.permission==='default'&&Notification.requestPermission()}catch(e){}}}});
+  $('rg').addEventListener('close',()=>renderOrders())};
 $('alarm').onclick=()=>{tab='orders';orderView='active';$('oSearch').value='';render();scrollTo(0,0);ordersOnly()};
 $('orderChips').onclick=e=>{const b=e.target.closest('.chip');if(b){orderView=b.dataset.v;O.orders=[];renderOrders();ordersOnly()}};
 $('oSearch').oninput=()=>{clearTimeout(ordersOnly.x);ordersOnly.x=setTimeout(()=>ordersOnly(),400)};
@@ -442,8 +614,8 @@ $('dlgYes').onclick=async()=>{
 document.querySelector('main').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b)return;
   const {act,id}=b.dataset;
-  const orderAct={cancelOrder:'cancel',release:'release',deliverO:'deliver'}[act];
-  if(orderAct){const o=O.orders.find(x=>x.id===id);if(!o)return;
+  const orderAct={cancelOrder:'cancel',release:'release',deliverO:'deliver',retrySame:'retry_same',retryOther:'retry_other',closeO:'close'}[act];
+  if(orderAct){ring.seenAll();const o=O.orders.find(x=>x.id===id);if(!o)return;
     ask({title:`#${id.slice(0,6)} · ${o.shop_name||''}`,no:'back',yes:t(act),text:(act==='cancelOrder'&&o.status==='picked_up'?t('c_picked')+' ':'')+t('c_'+orderAct),fn:()=>rpc('admin_order_action',{p_order:id,p_action:orderAct})})}
   else if(act==='shoploc'){const s=shops.find(x=>String(x.id)===id);if(s)shopLocation(s)}
   else if(act==='editArea'){const a=areas.find(x=>x.id===id);if(a)editArea(a)}
@@ -462,11 +634,11 @@ $('shopChips').onclick=e=>{const b=e.target.closest('.chip');if(b){shopFilter=b.
 $('roleChips').onclick=e=>{const b=e.target.closest('.chip');if(b){roleFilter=b.dataset.v;renderUsers();usersOnly()}};
 $('search').oninput=()=>{clearTimeout(usersOnly.x);usersOnly.x=setTimeout(()=>usersOnly(),400)};
 $('more').onclick=async()=>{$('more').disabled=true;await usersOnly(true);$('more').disabled=false};
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0)});
-$('lang').onclick=()=>{lang=lang==='ar'?'en':'ar';store.set('admin_lang',lang);$('loginMsg').hidden=true;render()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;render();scrollTo(0,0);if(tab==='cash')loadCash().then(renderCash).catch(e=>toast(errText(e)))});
+$('lang').onclick=()=>{setTimeout(ring.refresh,0);lang=lang==='ar'?'en':'ar';store.set('admin_lang',lang);$('loginMsg').hidden=true;render()};
 $('refresh').onclick=async()=>{$('refresh').disabled=true;await reload();$('refresh').disabled=false};
 $('retry').onclick=start;
-$('out').onclick=async()=>{await db.auth.signOut({scope:'local'});user=null;O={orders:[],late:[],active:0};knownLate=null;orderView='active';$('oSearch').value='';shops=[];areas=[];users=[];$('search').value='';roleFilter='';view='login';render()};
+$('out').onclick=async()=>{$('out').disabled=true;await push.logout();$('out').disabled=false;await db.auth.signOut({scope:'local'});user=null;cash=null;ring.update([],false);O={orders:[],late:[],active:0};knownLate=null;orderView='active';$('oSearch').value='';shops=[];areas=[];users=[];$('search').value='';roleFilter='';view='login';render()};
 $('login').onsubmit=async e=>{
   e.preventDefault();$('loginBtn').disabled=true;$('loginMsg').hidden=true;
   const {data,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});
@@ -481,7 +653,7 @@ setInterval(async()=>{
 },20000);
 setInterval(async()=>{
   if(view!=='app'||document.hidden||$('dlg').open)return;
-  try{await loadShops();if(view==='app'&&!$('dlg').open)renderShops()}catch(e){}
+  try{await loadShops();await loadCash();if(view==='app'&&!$('dlg').open){renderShops();renderCash()}}catch(e){}
 },60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&view==='app'&&!$('dlg').open)ordersOnly()});
 

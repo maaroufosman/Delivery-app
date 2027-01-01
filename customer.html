@@ -59,6 +59,9 @@ label{display:block;font-weight:700;font-size:14px;margin:10px 0 5px}
 .line{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
 .tot{border-top:1.5px dashed var(--b);margin-top:8px;padding-top:10px;font-weight:800;font-size:17px}
 textarea{display:block}
+.ct{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.ct span{flex:1;min-width:90px;font-weight:600;overflow-wrap:anywhere}.ct a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#eef1f0;color:inherit;text-decoration:none;font-weight:700;font-size:14px}.ct a.w{background:#dcf5e4;color:#0c5c33}
+.llp{display:inline-block;font-weight:600;font-size:13px;opacity:.75}
+
 .loc{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.16);font-weight:700;font-size:14px;text-align:start}
 .loc.need{background:var(--y);color:#1b1f24}.loc u{margin-inline-start:auto;font-size:13px}
 .warn{background:#fff3d6;color:#7a4b00;padding:12px;border-radius:12px;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -87,7 +90,7 @@ e_shop_unavailable:'المتجر مغلق أو غير متاح حالياً.',e_
 placed:'تم الإرسال',accepted:'تم القبول',preparing:'قيد التحضير',ready:'جاهز',picked_up:'في الطريق',delivered:'تم التسليم',cancelled:'ملغي',
 locAsk:'حدّد موقع التوصيل',locSet:'تم تحديد موقع التوصيل',locGo:'تحديد',locChange:'تغيير',locTitle:'أين نوصل الطلب؟',addrH:'المبنى، الطابق، علامة قريبة…',
 far:'بعيد عنك',noDel:'لا يوجد توصيل',km:'كم',farMsg:'هذا المتجر يبعد {km} كم عن موقعك، والتوصيل حتى {max} كم فقط. يمكنك تصفّح المنتجات، لكن لا يمكنك الطلب.',offMsg:'هذا المتجر لا يستقبل طلبات توصيل حالياً.',retry:'حاول مجدداً',
-cancelO:'إلغاء الطلب',cancelQ:'هل تريد إلغاء هذا الطلب؟',e_too_late:'بدأ المتجر بالعمل على هذا الطلب، فلا يمكن إلغاؤه من هنا. اتصل بالمتجر.',
+r_unavailable:'أحد المنتجات غير متوفر',r_busy:'المتجر مشغول حالياً',r_closing:'المتجر سيغلق قريباً',r_other:'سبب آخر',f_no_answer:'الزبون لم يرد',f_refused:'الزبون رفض الاستلام',f_wrong_address:'العنوان غير صحيح',failed:'لم يتم التسليم',rej:'رفضه المتجر',byAdmin:'ألغته الإدارة',byMe:'ألغيته أنت',failWait:'سنتواصل معك لترتيب التوصيل.',from:'ابتداءً من',call:'اتصال',wa:'واتساب',shopC:'المتجر',driverC:'السائق',e_rate_changed:'تغيّر سعر الدولار. راجع الإجمالي الجديد ثم أكّد الطلب.',saved:'بيانات التوصيل',change:'تغيير',checkAddr:'غيّرت الموقع على الخريطة. تأكد أن العنوان المكتوب ما زال صحيحاً.',cancelO:'إلغاء الطلب',cancelQ:'هل تريد إلغاء هذا الطلب؟',e_too_late:'بدأ المتجر بالعمل على هذا الطلب، فلا يمكن إلغاؤه من هنا. اتصل بالمتجر.',
 e_need_location:'حدّد موقع التوصيل على الخريطة أولاً.',e_too_far:'موقعك بعيد عن هذا المتجر.',e_shop_unplaced:'هذا المتجر لا يستقبل طلبات توصيل حالياً.',e_area_off:'التوصيل متوقف حالياً في هذه المنطقة.',e_fee_changed:'تغيّر سعر التوصيل. راجع الإجمالي الجديد ثم أكّد الطلب.',
 loading:'جارٍ التحميل…',cats:{}},
 en:{app:'Delivery',lang:'عربي',search:'Search shops or products…',all:'All',shops:'Shops',home:'Home',cart:'Cart',orders:'Orders',acct:'Account',
@@ -104,15 +107,23 @@ e_shop_unavailable:'This shop is closed or unavailable.',e_missing_details:'Ente
 placed:'Sent',accepted:'Accepted',preparing:'Preparing',ready:'Ready',picked_up:'On the way',delivered:'Delivered',cancelled:'Cancelled',
 locAsk:'Set your delivery location',locSet:'Delivery location is set',locGo:'Set',locChange:'Change',locTitle:'Where should we deliver?',addrH:'Building, floor, nearby landmark…',
 far:'Too far',noDel:'No delivery',km:'km',farMsg:'This shop is {km} km from you, and it delivers up to {max} km. You can look at the products, but you cannot order.',offMsg:'This shop is not taking delivery orders right now.',retry:'Try again',
-cancelO:'Cancel order',cancelQ:'Do you want to cancel this order?',e_too_late:'This order has already moved on, so it cannot be cancelled here. Please contact the shop.',
+r_unavailable:'An item is unavailable',r_busy:'The shop is busy',r_closing:'The shop is closing soon',r_other:'Other reason',f_no_answer:'The customer did not answer',f_refused:'The customer refused the order',f_wrong_address:'The address was wrong',failed:'Not delivered',rej:'Rejected by the shop',byAdmin:'Cancelled by the app team',byMe:'You cancelled it',failWait:'We will contact you to arrange the delivery.',from:'from',call:'Call',wa:'WhatsApp',shopC:'Shop',driverC:'Driver',e_rate_changed:'The dollar rate changed. Check the new total, then place the order.',saved:'Delivery details',change:'Change',checkAddr:'You changed the map location. Check that the written address is still right.',cancelO:'Cancel order',cancelQ:'Do you want to cancel this order?',e_too_late:'This order has already moved on, so it cannot be cancelled here. Please contact the shop.',
 e_need_location:'Set your delivery location on the map first.',e_too_far:'You are too far from this shop.',e_shop_unplaced:'This shop is not taking delivery orders right now.',e_area_off:'Delivery is paused in this area right now.',e_fee_changed:'The delivery fee changed. Check the new total, then place the order.',
 loading:'Loading…',cats:{}}
 };
-const S={lang:localStorage.getItem('lang')||'ar',user:null,prof:null,view:'home',shops:[],cat:'all',q:'',shop:null,prods:[],cart:{shopId:null,shopName:'',items:{}},orders:[],loc:null,center:null,del:{},form:{},mode:'login',msg:'',err:'',busy:false,done:false};
+const S={lang:localStorage.getItem('lang')||'ar',user:null,prof:null,view:'home',shops:[],cat:'all',q:'',shop:null,prods:[],cart:{shopId:null,shopName:'',items:{}},orders:[],loc:null,center:null,del:{},rate:null,drivers:{},form:{},editInfo:false,moved:false,mode:'login',msg:'',err:'',busy:false,done:false};
 const t=k=>I18N[S.lang][k]??k;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'$'+Number(n||0).toFixed(2);
 const $=id=>document.getElementById(id);
+/* ---------- LL prices, call and WhatsApp (same code in all pages) ---------- */
+const ll=(usd,rate)=>Number(rate)?(Math.round(Number(usd||0)*Number(rate)/1000)*1000).toLocaleString('en-US')+(document.documentElement.lang==='en'?' LL':' ل.ل.'):'';
+const dig=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d+]/g,'');
+// Lebanese numbers are often written without the country code: 03 123 456 becomes 961 3 123 456
+function waNum(p){let d=dig(p),intl=/^(\+|00)/.test(d);d=d.replace(/\D/g,'').replace(/^00/,'');if(!intl&&!/^961\d{7,8}$/.test(d)){d=d.replace(/^0/,'');if(d.length===7||d.length===8)d='961'+d}return d.length>=10&&d.length<=15?d:''}
+function contact(label,phone,wa,words,id){const n=waNum(wa||phone),T=dig(phone);if(!T&&!n)return'';
+  return`<div class="ct"><span>${label}</span>${T?`<a href="tel:${T}">📞 ${words[0]}</a>`:''}${n?`<a class="w" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('#'+String(id).slice(0,6)+' ')}">💬 ${words[1]}</a>`:''}</div>`}
+const two=(n,r=S.rate)=>`<bdi dir="ltr">${money(n)}</bdi>${Number(r)?` <span class="llp"><bdi>${ll(n,r)}</bdi></span>`:''}`;
 const EMO=[['مطعم|restaurant|food|وجبات|برغر|pizza|بيتزا','🍔'],['سوبر|market|grocery|بقال|ميني','🛒'],['صيدلية|pharm','💊'],['حلو|sweet|dessert|كيك|cake|bake|مخبز','🍰'],['قهوة|coffee|cafe|كافيه','☕'],['خضار|فاكه|veg|fruit','🥬'],['لحم|meat|butcher|مشاو','🥩']];
 const emo=c=>{c=(c||'').toLowerCase();for(const[p,e]of EMO)if(new RegExp(p).test(c))return e;return '🏪'};
 const HUES=[160,200,25,340,265,45,185];
@@ -160,7 +171,8 @@ const cartFee=()=>Number(del(S.cart.shopId).fee_usd||0);
 const locKey=()=>'loc_'+S.user?.id;
 function readLoc(){try{const p=JSON.parse(localStorage.getItem(locKey()));return p&&isFinite(p.lat)&&isFinite(p.lng)?p:null}catch(e){return null}}
 async function loadDel(){
-  const{data,error}=await sb.rpc('delivery_shops',{p_lat:S.loc?.lat??null,p_lng:S.loc?.lng??null});
+  const[{data,error},rt]=await Promise.all([sb.rpc('delivery_shops',{p_lat:S.loc?.lat??null,p_lng:S.loc?.lng??null}),sb.from('settings').select('value').eq('key','lbp_rate').maybeSingle()]);
+  if(rt.data)S.rate=Number(rt.data.value);
   if(!error)S.del=Object.fromEntries((data||[]).map(x=>[x.shop_id,x]));
   render();
 }
@@ -168,12 +180,13 @@ async function setLoc(){
   if(!S.center){const{data}=await sb.from('areas').select('center_lat,center_lng').eq('is_active',true).order('created_at').limit(1);if(data?.[0])S.center={lat:data[0].center_lat,lng:data[0].center_lng}}
   const p=await pickPoint({lang:S.lang,title:t('locTitle'),at:S.loc,center:S.center});
   if(!p)return;
-  S.loc=p;S.err='';try{localStorage.setItem(locKey(),JSON.stringify(p))}catch(e){}
+  S.moved=!!S.prof?.address;if(S.moved)S.editInfo=true;
+  S.loc=p;S.err='';Object.assign(S.prof,p);sb.from('profiles').update(p).eq('id',S.user.id).then(()=>{});try{localStorage.setItem(locKey(),JSON.stringify(p))}catch(e){}
   await loadDel();
 }
 const locBar=()=>`<button class="loc ${S.loc?'':'need'}" onclick="setLoc()">📍 <span>${t(S.loc?'locSet':'locAsk')}</span><u>${t(S.loc?'locChange':'locGo')}</u></button>`;
 function delLine(id){const d=del(id);if(!['ok','unknown'].includes(d.state)&&d.km==null)return'';
-  return`<div class="sm">${['ok','unknown'].includes(d.state)?`🛵 ${t('fee')} <bdi dir="ltr">${money(d.fee_usd)}</bdi>`:''}${d.km!=null?`${d.state==='ok'?' • ':''}${d.km} ${t('km')}`:''}</div>`}
+  return`<div class="sm">${['ok','unknown'].includes(d.state)?`🛵 ${t('fee')} ${d.state==='unknown'?t('from')+' ':''}${two(d.fee_usd)}`:''}${d.km!=null?`${d.state==='ok'?' • ':''}${d.km} ${t('km')}`:''}</div>`}
 
 async function init(){
   document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
@@ -185,9 +198,9 @@ async function init(){
 }
 async function loadProfile(u){
   S.user=u;
-  const{data}=await sb.from('profiles').select('role,full_name,phone').eq('id',u.id).maybeSingle();
+  const{data}=await sb.from('profiles').select('role,full_name,phone,address,lat,lng').eq('id',u.id).maybeSingle();
   S.prof=data||{role:'customer'};
-  S.loc=readLoc();
+  S.loc=S.prof.lat!=null&&S.prof.lng!=null?{lat:S.prof.lat,lng:S.prof.lng}:readLoc();
   if(S.prof.role==='customer'){await loadShops()}
   render();
 }
@@ -198,7 +211,7 @@ async function loadShops(){
 async function openShop(id){
   const sh=S.shops.find(s=>s.id===id);if(!sh)return;
   S.shop=sh;S.view='shop';S.prods=null;render();window.scrollTo(0,0);
-  const{data}=await sb.from('products').select('id,name,description,price_usd,in_stock').eq('shop_id',id).order('created_at');
+  const{data}=await sb.from('products').select('id,name,description,price_usd,in_stock,image_url').eq('shop_id',id).order('created_at');
   S.prods=data||[];render();
 }
 function add(pid){
@@ -212,24 +225,26 @@ function clearCart(){S.cart={shopId:null,shopName:'',items:{}};render()}
 function go(v){S.view=v;S.err='';S.done=false;if(v==='orders')loadOrders();if(v==='home')S.shop=null;if((v==='home'||v==='cart')&&S.user)loadDel();render();window.scrollTo(0,0)}
 
 async function loadOrders(quiet){
-  let r=await sb.from('orders').select('id,status,total_usd,created_at,shops(name),order_items(name,quantity)').order('created_at',{ascending:false}).limit(30);
+  let r=await sb.from('orders').select('id,status,total_usd,delivery_fee_usd,lbp_rate,created_at,driver_id,cancelled_by,cancel_reason,cancel_note,fail_reason,shops(name,phone,whatsapp),order_items(name,quantity)').order('created_at',{ascending:false}).limit(30);
   if(r.error)r=await sb.from('orders').select('id,status,total_usd,created_at,order_items(name,quantity)').order('created_at',{ascending:false}).limit(30);
-  S.orders=r.data||[];if(S.view==='orders')render();
+  S.orders=r.data||[];
+  if(S.orders.some(o=>o.driver_id&&!['delivered','cancelled'].includes(o.status))){const d=await sb.rpc('order_drivers');S.drivers=d.data||{}}else S.drivers={};
+  if(S.view==='orders')render();
 }
 async function placeOrder(){
   const g=id=>$(id).value.trim();
   const name=g('f_name'),phone=g('f_phone'),addr=g('f_addr'),notes=g('f_notes'),custom=g('f_custom');
   S.err='';
-  if(!phone||!addr){S.err=t('e_missing_details');render();return}
+  if(!phone||!addr){S.editInfo=true;S.err=t('e_missing_details');render();return}
   if(!cartCount()&&!custom){S.err=t('e_empty_order');render();return}
   if(!S.loc){S.err=t('e_need_location');render();return}
-  const fee=cartFee();
+  const fee=cartFee(),rate=S.rate;
   S.busy=true;render();
   const items=Object.values(S.cart.items).map(i=>({product_id:i.p.id,quantity:i.q}));
-  const{error}=await sb.rpc('place_order',{p_shop_id:S.cart.shopId||S.shop?.id,p_items:items,p_name:name,p_phone:phone,p_address:addr,p_lat:S.loc.lat,p_lng:S.loc.lng,p_fee:fee,p_notes:notes||null,p_custom_text:custom||null});
+  const{error}=await sb.rpc('place_order',{p_shop_id:S.cart.shopId||S.shop?.id,p_items:items,p_name:name,p_phone:phone,p_address:addr,p_lat:S.loc.lat,p_lng:S.loc.lng,p_fee:fee,p_rate:rate,p_notes:notes||null,p_custom_text:custom||null});
   S.busy=false;
   if(error){const k=Object.keys(I18N.en).find(x=>x.startsWith('e_')&&error.message.includes(x.slice(2)));S.err=t(k||'e_other');await loadDel();return}
-  S.cart={shopId:null,shopName:'',items:{}};S.view='orders';render();S.form={f_name:name,f_phone:phone,f_addr:addr};S.done=true;S.view='orders';await loadOrders();
+  S.cart={shopId:null,shopName:'',items:{}};S.view='orders';render();S.form={};S.editInfo=S.moved=false;Object.assign(S.prof,{full_name:name||S.prof.full_name,phone,address:addr});S.done=true;S.view='orders';await loadOrders();
 }
 async function cancelOrder(id){
   if(S.busy||!confirm(t('cancelQ')))return;
@@ -255,7 +270,7 @@ async function auth(){
   if(error){S.err=error.message;render();return}
   await loadProfile(data.user);
 }
-async function logout(){await sb.auth.signOut();S.user=null;S.prof=null;S.view='home';S.loc=null;S.del={};S.form={};clearCart()}
+async function logout(){await sb.auth.signOut();S.user=null;S.prof=null;S.view='home';S.loc=null;S.del={};S.form={};S.editInfo=S.moved=false;clearCart()}
 
 /* ---------- views ---------- */
 function authView(){
@@ -297,7 +312,7 @@ function shopView(){
   if(S.prods===null)body=`<div class="empty">${t('loading')}</div>`;
   else if(!S.prods.length)body=`<div class="empty"><b>📦</b>${t('noProd')}</div>`;
   else body=S.prods.map(p=>{const out=p.in_stock===false,it=S.cart.items[p.id];
-    return`<div class="prod ${out?'out':''}"><div class="pi">${emo(s.category)}</div><div style="flex:1;min-width:0"><div class="pn">${esc(p.name)}</div>${p.description?`<div class="pd">${esc(p.description)}</div>`:''}<div class="pp">${money(p.price_usd)}</div></div>
+    return`<div class="prod ${out?'out':''}">${p.image_url?`<img class="pi" src="${esc(p.image_url)}" alt="" loading="lazy" style="object-fit:cover">`:`<div class="pi">${emo(s.category)}</div>`}<div style="flex:1;min-width:0"><div class="pn">${esc(p.name)}</div>${p.description?`<div class="pd">${esc(p.description)}</div>`:''}<div class="pp">${two(p.price_usd)}</div></div>
     ${out?`<small>${t('outStock')}</small>`:!o?'':it?`<div class="step"><button onclick="add('${p.id}')">+</button><b>${it.q}</b><button onclick="dec('${p.id}')">−</button></div>`:`<button class="add" onclick="add('${p.id}')">+</button>`}</div>`}).join('');
   return topBar(`<div class="row"><button class="back" onclick="go('home')">${S.lang==='ar'?'→':'←'}</button><div><div class="logo" style="font-size:18px">${esc(s.name)}</div><small>${esc(s.category||'')} • ${s.is_open!==false?t('open'):t('closed')}</small></div></div>`)+
   `<div class="wrap">${x?`<div class="warn">${x}<br><button style="text-decoration:underline;margin-top:6px" onclick="setLoc()">📍 ${t(S.loc?'locChange':'locAsk')}</button></div>`:''}${body}</div>`+(cartCount()&&S.cart.shopId===s.id?`<button class="bar" onclick="go('cart')"><span>${t('view')} (${cartCount()})</span><span>${money(cartTotal())}</span></button>`:'');
@@ -306,16 +321,22 @@ function cartView(){
   const its=Object.values(S.cart.items);
   const head=topBar(`<div class="row"><span class="logo">${t('cart')}</span></div>`);
   const d=del(S.cart.shopId),x=blocked(S.cart.shopId),F=S.form;
-  const nm=S.prof?.full_name||'',ph=S.prof?.phone||'';
+  const nm=S.prof?.full_name||'',ph=S.prof?.phone||'',vn=F.f_name??nm,vp=F.f_phone??ph,va=F.f_addr??S.prof?.address??'';
+  const info=S.prof?.phone&&S.prof?.address&&S.loc&&!S.editInfo
+  ?`<div class="row"><b>${t('saved')}</b><span class="sp"></span><button style="text-decoration:underline;color:var(--gd);font-weight:700;padding:8px" onclick="S.editInfo=true;render()">${t('change')}</button></div>
+  <div style="background:var(--gl);border-radius:12px;padding:10px 12px;line-height:1.7;overflow-wrap:anywhere"><b>${esc(vn)}</b><br><bdi dir="ltr">${esc(vp)}</bdi><br>${esc(va)}<br><span style="color:var(--gd);font-weight:700">✓ ${t('locSet')}</span></div>
+  <input type="hidden" id="f_name" value="${esc(vn)}"><input type="hidden" id="f_phone" value="${esc(vp)}"><input type="hidden" id="f_addr" value="${esc(va)}">`
+  :`${S.loc?`<div class="row" style="background:var(--gl);color:var(--gd);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700"><span>✓ ${t('locSet')}</span><span class="sp"></span><button style="text-decoration:underline;padding:6px" onclick="setLoc()">${t('locChange')}</button></div>`:''}
+  ${S.moved?`<div class="warn" style="margin:10px 0 0">${t('checkAddr')}</div>`:''}
+  <label for="f_name">${t('name')}</label><input id="f_name" autocomplete="name" value="${esc(vn)}"><label for="f_phone">${t('phone')}</label><input id="f_phone" type="tel" autocomplete="tel" dir="ltr" value="${esc(vp)}">
+  <label for="f_addr">${t('addr')}</label><textarea id="f_addr" rows="2" placeholder="${t('addrH')}">${esc(va)}</textarea>`;
   if(!its.length&&!S.done)return head+`<div class="wrap"><div class="empty"><b>🛒</b>${t('emptyCart')}<br><small>${t('emptyCartH')}</small></div></div>`;
   return head+`<div class="wrap"><div class="card"><div class="h">${esc(S.cart.shopName)}</div>
   ${its.map(i=>`<div class="line"><span style="flex:1">${esc(i.p.name)}</span><div class="step"><button onclick="add2('${i.p.id}')">+</button><b>${i.q}</b><button onclick="dec('${i.p.id}')">−</button></div><b style="min-width:60px;text-align:end">${money(i.q*i.p.price_usd)}</b></div>`).join('')}
-  <div class="line"><span>${t('sub')}</span><span>${money(cartTotal())}</span></div><div class="line"><span>${t('fee')}</span><span>${d.fee_usd==null?'—':money(d.fee_usd)}</span></div>
-  <div class="line tot"><span>${t('total')}</span><span>${money(cartTotal()+cartFee())}</span></div>
+  <div class="line"><span>${t('sub')}</span><span>${two(cartTotal())}</span></div><div class="line"><span>${t('fee')}</span><span>${d.fee_usd==null?'—':(d.state==='unknown'?t('from')+' ':'')+two(d.fee_usd)}</span></div>
+  <div class="line tot"><span>${t('total')}</span><span style="text-align:end">${two(cartTotal()+cartFee())}</span></div>
   <button class="lang" style="color:var(--r);margin-top:6px" onclick="clearCart()">${t('clear')}</button></div>
-  <div class="card">${S.loc?`<div class="row" style="background:var(--gl);color:var(--gd);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700"><span>✓ ${t('locSet')}</span><span class="sp"></span><button style="text-decoration:underline;padding:6px" onclick="setLoc()">${t('locChange')}</button></div>`:''}
-  <label>${t('name')}</label><input id="f_name" value="${esc(F.f_name??nm)}"><label>${t('phone')}</label><input id="f_phone" type="tel" dir="ltr" value="${esc(F.f_phone??ph)}">
-  <label>${t('addr')}</label><textarea id="f_addr" rows="2" placeholder="${t('addrH')}">${esc(F.f_addr)}</textarea><label>${t('notes')}</label><input id="f_notes" value="${esc(F.f_notes)}">
+  <div class="card">${info}<label>${t('notes')}</label><input id="f_notes" value="${esc(F.f_notes)}">
   <label>${t('custom')}</label><textarea id="f_custom" rows="2" placeholder="${t('customH')}">${esc(F.f_custom)}</textarea>
   <div class="sm" style="margin-top:10px">💵 ${t('pay')}</div>
   ${S.err?`<div class="err">${esc(S.err)}</div>`:''}
@@ -328,13 +349,17 @@ function ordersView(){
   const ok=(S.done?`<div class="ok">✅ ${t('sent')}</div>`:'')+(S.err?`<div class="warn">${esc(S.err)}</div>`:'');
   if(!S.orders.length)return head+`<div class="wrap">${ok}<div class="empty"><b>🧾</b>${t('noOrders')}<br><small>${t('noOrdersH')}</small></div></div>`;
   return head+`<div class="wrap">${ok}`+S.orders.map(o=>{
-    const x=o.status==='cancelled',idx=STEPS.indexOf(o.status);
+    const x=['cancelled','failed'].includes(o.status),live=!['delivered','cancelled'].includes(o.status),dr=S.drivers[o.id],w=[t('call'),t('wa')],
+    why=o.status==='failed'?`${t('f_'+o.fail_reason)}. ${t('failWait')}`:o.status!=='cancelled'?'':o.fail_reason?`${t('failed')}: ${t('f_'+o.fail_reason)}`:o.cancelled_by==='shop'?t('rej')+(o.cancel_reason?': '+(o.cancel_reason==='other'?esc(o.cancel_note):t('r_'+o.cancel_reason)):''):o.cancelled_by==='admin'?t('byAdmin'):o.cancelled_by==='customer'?t('byMe'):'',idx=STEPS.indexOf(o.status);
     const d=new Date(o.created_at).toLocaleString(S.lang==='ar'?'ar-LB':'en-GB',{dateStyle:'medium',timeStyle:'short'});
     return`<div class="card"><div class="row"><b>${esc(o.shops?.name||'')}</b><span class="sp"></span><span class="st ${x?'x':''}">${t(o.status)}</span></div>
     <div class="sm">${d}</div>
     ${x?'':`<div class="track">${STEPS.slice(0,5).map((s,i)=>`<i class="${i<=idx?'d':''}"></i>`).join('')}</div>`}
     <div class="sm" style="margin-top:6px">${(o.order_items||[]).map(i=>`${i.quantity}× ${esc(i.name)}`).join('، ')}</div>
-    <div class="line tot"><span>${t('total')}</span><span>${money(o.total_usd)}</span></div>${o.status==='placed'?`<button class="btn s" style="color:var(--r);border-color:var(--r)" ${S.busy?'disabled':''} onclick="cancelOrder('${o.id}')">${t('cancelO')}</button>`:''}</div>`}).join('')+`</div>`;
+    ${why?`<div class="warn" style="margin:10px 0 0">${why}</div>`:''}
+    ${Number(o.delivery_fee_usd)?`<div class="line sm"><span>${t('fee')}</span><span>${two(o.delivery_fee_usd,o.lbp_rate)}</span></div>`:''}
+    <div class="line tot"><span>${t('total')}</span><span style="text-align:end">${two(o.total_usd,o.lbp_rate)}</span></div>
+    ${live?contact(`🏪 ${t('shopC')}`,o.shops?.phone,o.shops?.whatsapp,w,o.id)+(dr?contact(`🛵 ${t('driverC')}${dr.name?': '+esc(dr.name):''}`,dr.phone,'',w,o.id):''):''}${o.status==='placed'?`<button class="btn s" style="color:var(--r);border-color:var(--r)" ${S.busy?'disabled':''} onclick="cancelOrder('${o.id}')">${t('cancelO')}</button>`:''}</div>`}).join('')+`</div>`;
 }
 function acctView(){
   return topBar(`<div class="row"><span class="logo">${t('acct')}</span></div>`)+`<div class="wrap"><div class="card"><div class="h">${esc(S.prof?.full_name||'')}</div><div class="sm" dir="ltr">${esc(S.user.email)}</div>

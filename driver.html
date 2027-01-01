@@ -32,6 +32,14 @@ input{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-bo
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e6e6ea}
 nav button{flex:1;border:0;background:none;padding:18px 4px;font-weight:600;color:var(--mute)}
 nav button.on{color:var(--pri);box-shadow:inset 0 3px var(--pri)}
+.tagl{display:inline-block;border-radius:8px;padding:4px 12px;margin-bottom:10px;font-weight:700;background:#eeeef2}.tagl.soon{background:#fff0d6;color:#8a5200}.tagl.ready{background:#e0f3e8;color:var(--ok)}
+nav button{min-width:0;font-size:15px}
+.sum{display:flex;gap:10px;margin-top:8px}.sum div{flex:1;background:var(--bg);border-radius:12px;padding:10px 12px}.sum b{font-size:20px}
+h2{font-size:17px;margin:18px 4px 8px}
+.ct{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.ct span{flex:1;min-width:90px;font-weight:600;overflow-wrap:anywhere}.ct a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:#eef1f0;color:inherit;text-decoration:none;font-weight:700;font-size:14px}.ct a.w{background:#dcf5e4;color:#0c5c33}
+.llp{display:inline-block;font-weight:600;font-size:13px;opacity:.75}
+#fl{border:0;border-radius:18px;padding:18px;margin:auto;width:min(440px,calc(100vw - 24px));color:inherit}#fl::backdrop{background:#0009}#fl h2{margin:0 0 6px}#fl button{display:block;width:100%;min-height:52px;margin-top:10px;border:1px solid #d5d5dc;border-radius:12px;background:#fff;color:inherit;font-weight:600}
+.tagl.bad{background:#fde8e6;color:#b3261e}.btn.no{background:none;color:#b3261e;border:1px solid #e6b3ae;min-height:48px;font-size:16px}
 .locb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.locb button{flex:1;min-width:130px;min-height:46px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font-weight:600}
 .empty{text-align:center;color:var(--mute);padding:50px 20px}
 #msg{position:fixed;bottom:80px;left:16px;right:16px;background:var(--ink);color:#fff;padding:12px;border-radius:12px;text-align:center;display:none;z-index:3}
@@ -46,26 +54,38 @@ nav button.on{color:var(--pri);box-shadow:inset 0 3px var(--pri)}
 <script>
 const sb=supabase.createClient('https://impkmmgnqmxdbiimjwyb.supabase.co','sb_publishable_I-dGUkm2fiGW6AmwulkeOg_BTQDijjk');
 const T={
-ar:{title:'السائق',other:'English',out:'خروج',email:'البريد الإلكتروني',pass:'كلمة المرور',login:'دخول',notDriver:'هذا الحساب ليس حساب سائق.',new:'طلبات جاهزة',mine:'توصيلاتي',done:'السابقة',take:'استلم هذا الطلب',pick:'أخذت الطلب من المحل',deliver:'تم التسليم وقبض المبلغ',confirm:'هل سلّمت الطلب وقبضت المبلغ؟',from:'من',to:'إلى',call:'اتصال',map:'الطريق',myLoc:'موقعي',byGps:'تلقائي من الهاتف (GPS)',byHand:'اخترته على الخريطة',setLoc:'حدّد موقعي على الخريطة',chLoc:'تغيير الموقع',useGps:'استخدم موقع الهاتف',locTitle:'أين أنت الآن؟',askLoc:'لرؤية الطلبات القريبة، اسمح للصفحة بمعرفة موقعك، أو حدّده على الخريطة.',locOff:'الموقع مغلق أو غير مسموح. فعّله واسمح به لهذه الصفحة من إعدادات الهاتف، أو حدّد موقعك على الخريطة.',locBtn:'تفعيل الموقع',finding:'جارٍ تحديد موقعك…',away:'يبعد عنك',trip:'مسافة التوصيل',km:'كم',near:'لا توجد طلبات جاهزة قريبة منك حالياً.',too_far:'ابتعدت عن هذا المتجر. اقترب ثم حاول مجدداً.',fee:'منها التوصيل',cash:'المبلغ نقداً',empty:'لا يوجد شيء هنا حالياً.',taken:'أخذ سائق آخر هذا الطلب.',err:'حدث خطأ. تحقق من الإنترنت وحاول مجدداً.',bad:'البريد أو كلمة المرور غير صحيحة.',delivered:'تم التسليم',cancelled:'ملغى'},
-en:{title:'Driver',other:'عربي',out:'Log out',email:'Email',pass:'Password',login:'Log in',notDriver:'This is not a driver account.',new:'Ready orders',mine:'My deliveries',done:'History',take:'Take this order',pick:'I picked it up',deliver:'Delivered and cash received',confirm:'Did you hand over the order and get the cash?',from:'From',to:'To',call:'Call',map:'Route',myLoc:'My location',byGps:'Automatic, from the phone (GPS)',byHand:'Chosen on the map',setLoc:'Set my location on the map',chLoc:'Change location',useGps:'Use phone location',locTitle:'Where are you now?',askLoc:'To see nearby orders, let this page use your location, or set it on the map.',locOff:'Location is off or not allowed. Turn it on and allow it for this page in your phone settings, or set your location on the map.',locBtn:'Turn on location',finding:'Finding your location…',away:'Away from you',trip:'Delivery distance',km:'km',near:'No ready orders near you right now.',too_far:'You are too far from this shop now. Get closer and try again.',fee:'Delivery fee included',cash:'Cash to collect',empty:'Nothing here right now.',taken:'Another driver took this order.',err:'Something went wrong. Check your internet and try again.',bad:'Wrong email or password.',delivered:'Delivered',cancelled:'Cancelled'}};
+ar:{title:'السائق',other:'English',out:'خروج',email:'البريد الإلكتروني',pass:'كلمة المرور',login:'دخول',notDriver:'هذا الحساب ليس حساب سائق.',new:'طلبات متاحة',mine:'توصيلاتي',done:'السابقة',take:'استلم هذا الطلب',pick:'أخذت الطلب من المحل',deliver:'تم التسليم وقبض المبلغ',confirm:'هل سلّمت الطلب وقبضت المبلغ؟',from:'من',to:'إلى',call:'اتصال',r_unavailable:'أحد المنتجات غير متوفر',r_busy:'المتجر مشغول حالياً',r_closing:'المتجر سيغلق قريباً',r_other:'سبب آخر',f_no_answer:'الزبون لم يرد',f_refused:'الزبون رفض الاستلام',f_wrong_address:'العنوان غير صحيح',failed:'لم يتم التسليم',failB:'لم أستطع التسليم',failT:'لماذا لم يتم التسليم؟',failH:'لن يُحسب المبلغ عليك. الإدارة ستقرر الخطوة التالية.',failW:'بانتظار قرار الإدارة. احتفظ بالطلب معك واتصل بها إذا لزم.',again:'محاولة جديدة',back:'رجوع',wa:'واتساب',phT:'أضف رقم هاتفك',phH:'يحتاجه الزبون والمتجر للاتصال بك أثناء التوصيل.',phS:'حفظ',phBad:'اكتب رقم هاتف صحيحاً.',map:'الطريق',reserve:'احجز هذا الطلب',prep:'🍳 قيد التحضير',isReady:'✓ جاهز للاستلام',waitShop:'بانتظار أن يجهّز المتجر الطلب',onWay:'في الطريق',
+money:'الحساب',owe:'عليك للمتجر',oweNone:'لا يوجد مبلغ عليك لأي متجر.',nOrders:'الطلبات',iPaid:'دفعت للمتجر',payQ:'هل دفعت {a} إلى {s}؟ سيُطلب من المتجر تأكيد الاستلام.',feesT:'رسوم التوصيل (منفصلة عن حساب المتاجر)',today:'اليوم',all:'المجموع',hist:'الدفعات',histNone:'لا توجد دفعات بعد.',paid:'بانتظار تأكيد المتجر',received:'أكّد المتجر الاستلام',rejected:'المتجر لم يستلم',changed:'تغيّر المبلغ. راجعه ثم حاول مجدداً.',sent:'تم إرسالها للمتجر',myLoc:'موقعي',byGps:'تلقائي من الهاتف (GPS)',byHand:'اخترته على الخريطة',setLoc:'حدّد موقعي على الخريطة',chLoc:'تغيير الموقع',useGps:'استخدم موقع الهاتف',locTitle:'أين أنت الآن؟',askLoc:'لرؤية الطلبات القريبة، اسمح للصفحة بمعرفة موقعك، أو حدّده على الخريطة.',locOff:'الموقع مغلق أو غير مسموح. فعّله واسمح به لهذه الصفحة من إعدادات الهاتف، أو حدّد موقعك على الخريطة.',locBtn:'تفعيل الموقع',finding:'جارٍ تحديد موقعك…',away:'يبعد عنك',trip:'مسافة التوصيل',km:'كم',near:'لا توجد طلبات قريبة منك حالياً.',too_far:'ابتعدت عن هذا المتجر. اقترب ثم حاول مجدداً.',fee:'منها التوصيل',cash:'المبلغ نقداً',empty:'لا يوجد شيء هنا حالياً.',taken:'أخذ سائق آخر هذا الطلب.',err:'حدث خطأ. تحقق من الإنترنت وحاول مجدداً.',bad:'البريد أو كلمة المرور غير صحيحة.',delivered:'تم التسليم',cancelled:'ملغى'},
+en:{title:'Driver',other:'عربي',out:'Log out',email:'Email',pass:'Password',login:'Log in',notDriver:'This is not a driver account.',new:'Available',mine:'My orders',done:'History',take:'Take this order',pick:'I picked it up',deliver:'Delivered and cash received',confirm:'Did you hand over the order and get the cash?',from:'From',to:'To',call:'Call',r_unavailable:'An item is unavailable',r_busy:'The shop is busy',r_closing:'The shop is closing soon',r_other:'Other reason',f_no_answer:'The customer did not answer',f_refused:'The customer refused the order',f_wrong_address:'The address was wrong',failed:'Not delivered',failB:'I could not deliver',failT:'Why was it not delivered?',failH:'The cash will not be counted on you. The admin decides what happens next.',failW:'Waiting for the admin to decide. Keep the order with you, and call the admin if needed.',again:'New attempt',back:'Back',wa:'WhatsApp',phT:'Add your phone number',phH:'The customer and the shop need it to call you during a delivery.',phS:'Save',phBad:'Enter a correct phone number.',map:'Route',reserve:'Reserve this order',prep:'🍳 Being prepared',isReady:'✓ Ready for pickup',waitShop:'Waiting for the shop to finish preparing',onWay:'On the way',
+money:'Cash',owe:'You owe this shop',oweNone:'You do not owe any shop.',nOrders:'Orders',iPaid:'I paid the shop',payQ:'Did you pay {a} to {s}? The shop will be asked to confirm.',feesT:'Delivery fees (separate from the shops)',today:'Today',all:'Total',hist:'Payments',histNone:'No payments yet.',paid:'Waiting for the shop to confirm',received:'The shop confirmed',rejected:'The shop did not receive it',changed:'The amount changed. Check it and try again.',sent:'Sent to the shop',myLoc:'My location',byGps:'Automatic, from the phone (GPS)',byHand:'Chosen on the map',setLoc:'Set my location on the map',chLoc:'Change location',useGps:'Use phone location',locTitle:'Where are you now?',askLoc:'To see nearby orders, let this page use your location, or set it on the map.',locOff:'Location is off or not allowed. Turn it on and allow it for this page in your phone settings, or set your location on the map.',locBtn:'Turn on location',finding:'Finding your location…',away:'Away from you',trip:'Delivery distance',km:'km',near:'No orders near you right now.',too_far:'You are too far from this shop now. Get closer and try again.',fee:'Delivery fee included',cash:'Cash to collect',empty:'Nothing here right now.',taken:'Another driver took this order.',err:'Something went wrong. Check your internet and try again.',bad:'Wrong email or password.',delivered:'Delivered',cancelled:'Cancelled'}};
 let lang='ar';try{lang=localStorage.getItem('lang')==='en'?'en':'ar'}catch(e){}
-let me=null,role=null,tab='new',orders=[],busy=false,failed=false,pos=null,posErr=false,watch=null,hand=null;
+let me=null,role=null,tab='new',orders=[],busy=false,failed=false,pos=null,posErr=false,watch=null,hand=null,cash=null;
+const OPEN=['accepted','preparing','ready'],usd=n=>'$'+Number(n||0).toFixed(2);
+let myPhone=null;
+/* ---------- LL prices, call and WhatsApp (same code in all pages) ---------- */
+const ll=(usd,rate)=>Number(rate)?(Math.round(Number(usd||0)*Number(rate)/1000)*1000).toLocaleString('en-US')+(document.documentElement.lang==='en'?' LL':' ل.ل.'):'';
+const dig=p=>String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[^\d+]/g,'');
+// Lebanese numbers are often written without the country code: 03 123 456 becomes 961 3 123 456
+function waNum(p){let d=dig(p),intl=/^(\+|00)/.test(d);d=d.replace(/\D/g,'').replace(/^00/,'');if(!intl&&!/^961\d{7,8}$/.test(d)){d=d.replace(/^0/,'');if(d.length===7||d.length===8)d='961'+d}return d.length>=10&&d.length<=15?d:''}
+function contact(label,phone,wa,words,id){const n=waNum(wa||phone),T=dig(phone);if(!T&&!n)return'';
+  return`<div class="ct"><span>${label}</span>${T?`<a href="tel:${T}">📞 ${words[0]}</a>`:''}${n?`<a class="w" target="_blank" rel="noopener" href="https://wa.me/${n}?text=${encodeURIComponent('#'+String(id).slice(0,6)+' ')}">💬 ${words[1]}</a>`:''}</div>`}
+
 const $=id=>document.getElementById(id),t=k=>T[lang][k];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function toast(m){$('msg').textContent=m;$('msg').style.display='block';setTimeout(()=>$('msg').style.display='none',3500)}
-const inTab=(o,k)=>k==='new'?!o.driver_id&&o.status==='ready':o.driver_id===me&&(k==='done')===['delivered','cancelled'].includes(o.status);
-function stop(label,name,phone,addr,lat,lng,cls){
+const inTab=(o,k)=>k==='new'?!o.driver_id&&OPEN.includes(o.status):o.driver_id===me&&(k==='done')===['delivered','cancelled'].includes(o.status);
+function stop(label,name,phone,addr,lat,lng,cls,wa,id){
  const q=lat!=null&&lng!=null?lat+','+lng:addr;
- return `<div class="stop ${cls}"><div><span class="mute">${label}</span><br><b>${esc(name)}</b><br>${esc(addr)}</div><div class="acts">${phone?`<a href="tel:${esc(phone)}">${t('call')}</a> `:''}${q?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}">${t('map')}</a>`:''}</div></div>`}
+ return `<div class="stop ${cls}"><div><span class="mute">${label}</span><br><b>${esc(name)}</b><br>${esc(addr)}</div><div class="acts">${phone?`<a href="tel:${esc(dig(phone))}">${t('call')}</a> `:''}${id&&waNum(wa||phone)?`<a target="_blank" rel="noopener" style="background:#dcf5e4;color:#0c5c33" href="https://wa.me/${waNum(wa||phone)}?text=${encodeURIComponent('#'+id.slice(0,6)+' ')}">${t('wa')}</a> `:''}${q?`<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}">${t('map')}</a>`:''}</div></div>`}
 function card(o){
- const s=o.shops||{},mine=o.driver_id===me,live=mine&&['ready','picked_up'].includes(o.status);
+ const s=o.shops||{},mine=o.driver_id===me,live=mine&&[...OPEN,'picked_up','failed'].includes(o.status),soon=['accepted','preparing'].includes(o.status);
  const items=(o.order_items||[]).map(i=>esc(i.quantity)+' × '+esc(i.name)).join('<br>');
- const to=live?stop(t('to'),o.customer_name,o.customer_phone,o.delivery_address,o.delivery_lat,o.delivery_lng,'to'):`<div class="stop to"><div><span class="mute">${t('to')}</span><br>${esc(o.delivery_address)}</div></div>`;
+ const to=live?stop(t('to'),o.customer_name,o.customer_phone,o.delivery_address,o.delivery_lat,o.delivery_lng,'to','',o.id):`<div class="stop to"><div><span class="mute">${t('to')}</span><br>${esc(o.delivery_address)}</div></div>`;
  let btn='';
- if(tab==='new')btn=`<button class="btn" data-take="${esc(o.id)}">${t('take')}</button>`;
- else if(live)btn=o.status==='ready'?`<button class="btn" data-next="${esc(o.id)}">${t('pick')}</button>`:`<button class="btn ok" data-next="${esc(o.id)}" data-ask="1">${t('deliver')}</button>`;
- return `<div class="card"><div class="top"><div><span class="mute">${t('cash')}</span><div class="cash">$${Number(o.total_usd||0).toFixed(2)}</div>${Number(o.delivery_fee_usd)?`<span class="mute">${t('fee')} <bdi dir="ltr">$${Number(o.delivery_fee_usd).toFixed(2)}</bdi></span>`:''}</div><span class="mute">${new Date(o.created_at).toLocaleString(lang==='ar'?'ar-LB':'en-GB',{dateStyle:'short',timeStyle:'short'})}${tab==='done'?'<br>'+t(o.status):''}</span></div>
- <div class="route">${stop(t('from'),s.name,s.phone,s.address,s.lat,s.lng,'')}${to}</div>
+ if(tab==='new')btn=`<button class="btn" data-take="${esc(o.id)}">${t(soon?'reserve':'take')}</button>`;
+ else if(live)btn=o.status==='failed'?`<div class="mute" style="margin-top:10px;font-weight:600">${t('failW')}</div>`:soon?`<button class="btn" disabled>${t('waitShop')}</button>`:o.status==='ready'?`<button class="btn" data-next="${esc(o.id)}">${t('pick')}</button>`:`<button class="btn ok" data-next="${esc(o.id)}" data-ask="1">${t('deliver')}</button><button class="btn no" data-fail="${esc(o.id)}">${t('failB')}</button>`;
+ return `<div class="card">${tab==='done'?'':`<div class="tagl ${soon?'soon':o.status==='ready'?'ready':o.status==='failed'?'bad':''}">${o.status==='failed'?t('failed')+': '+t('f_'+o.fail_reason):t(soon?'prep':o.status==='ready'?'isReady':'onWay')}${o.fail_count&&o.status!=='failed'?' · '+t('again'):''}</div>`}<div class="top"><div><span class="mute">${t('cash')}</span><div class="cash">$${Number(o.total_usd||0).toFixed(2)}</div>${Number(o.lbp_rate)?`<div style="font-weight:600"><bdi>${ll(o.total_usd,o.lbp_rate)}</bdi></div>`:''}${Number(o.delivery_fee_usd)?`<span class="mute">${t('fee')} <bdi dir="ltr">$${Number(o.delivery_fee_usd).toFixed(2)}</bdi></span>`:''}</div><span class="mute">${new Date(o.created_at).toLocaleString(lang==='ar'?'ar-LB':'en-GB',{dateStyle:'short',timeStyle:'short'})}${tab==='done'?'<br>'+t(o.fail_reason&&o.status==='cancelled'?'failed':o.status):''}</span></div>
+ <div class="route">${stop(t('from'),s.name,s.phone,s.address,s.lat,s.lng,'',s.whatsapp,live?o.id:'')}${to}</div>
  ${o.km_shop!=null?`<div><b>${t('away')}: ${o.km_shop} ${t('km')}</b>${o.km_trip!=null?` · ${t('trip')}: ${o.km_trip} ${t('km')}`:''}</div>`:''}
  <div class="mute">${items}${o.custom_order_text?'<br>'+esc(o.custom_order_text):''}${o.notes?'<br>'+esc(o.notes):''}</div>${btn}</div>`}
 function render(){
@@ -74,9 +94,11 @@ function render(){
  $('out').hidden=!me;$('nav').hidden=role!=='driver';
  if(!me){$('app').innerHTML=`<form class="card" id="f"><input id="em" type="email" required placeholder="${t('email')}"><input id="pw" type="password" required placeholder="${t('pass')}"><button class="btn">${t('login')}</button></form>`;return}
  if(role!=='driver'){$('app').innerHTML=`<div class="empty">${role?t('notDriver'):failed?t('err'):'…'}</div>`;return}
- $('nav').innerHTML=['new','mine','done'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t(k)} (${orders.filter(o=>inTab(o,k)).length})</button>`).join('');
+ $('nav').innerHTML=['new','mine','money','done'].map(k=>`<button data-tab="${k}" class="${k===tab?'on':''}">${t(k)}${k==='new'||k==='mine'?` (${orders.filter(o=>inTab(o,k)).length})`:''}</button>`).join('');
+ if(tab==='money'){$('app').innerHTML=moneyView();return}
+ if(document.activeElement&&document.activeElement.id==='myPhone')return; // do not disturb typing
  const list=orders.filter(o=>inTab(o,tab));
- $('app').innerHTML=(tab==='new'?locBar():'')+(failed?`<div class="empty">${t('err')}</div>`:'')+(tab==='new'&&!pos?`<div class="empty">${posErr?t('locOff'):watch===null?t('askLoc'):t('finding')}${posErr||watch===null?`<button class="btn" id="locBtn">${t('locBtn')}</button>`:''}</div>`:list.map(card).join('')||`<div class="empty">${t(tab==='new'?'near':'empty')}</div>`)}
+ $('app').innerHTML=(myPhone===''&&tab!=='done'?`<div class="card" style="border:2px solid var(--pri)"><b>📞 ${t('phT')}</b><div class="mute" style="margin:4px 0 10px">${t('phH')}</div><input id="myPhone" type="tel" autocomplete="tel" dir="ltr"><button class="btn" id="phSave" style="margin-top:0">${t('phS')}</button></div>`:'')+(tab==='new'?locBar():'')+(failed?`<div class="empty">${t('err')}</div>`:'')+(tab==='new'&&!pos?`<div class="empty">${posErr?t('locOff'):watch===null?t('askLoc'):t('finding')}${posErr||watch===null?`<button class="btn" id="locBtn">${t('locBtn')}</button>`:''}</div>`:list.map(card).join('')||`<div class="empty">${t(tab==='new'?'near':'empty')}</div>`)}
 // The location is read only while this page is open. It is sent to find nearby orders and is not saved.
 function locate(){
  if(hand){pos={...hand};posErr=false;render();return}
@@ -126,19 +148,36 @@ async function chooseLoc(){
  const{data}=await sb.from('areas').select('center_lat,center_lng').eq('is_active',true).order('created_at').limit(1),c=data&&data[0];
  const p=await pickPoint({lang,title:t('locTitle'),at:hand||pos,center:c&&{lat:c.center_lat,lng:c.center_lng}});if(p&&me)setHand(p)}
 const locBar=()=>`<div class="card"><div class="mute">📍 ${t('myLoc')}</div><b>${hand?t('byHand'):pos?t('byGps'):posErr?'—':t('finding')}</b><div class="locb"><button id="setLoc">${t(hand?'chLoc':'setLoc')}</button>${hand?`<button id="useGps">${t('useGps')}</button>`:''}</div></div>`;
+// CASH: what this driver owes each shop (products only), and his delivery fees apart
+function moneyView(){
+ if(!cash)return `<div class="empty">${failed?t('err'):'…'}</div>`;
+ const when=d=>new Date(d).toLocaleString(lang==='ar'?'ar-LB':'en-GB',{dateStyle:'short',timeStyle:'short'});
+ return cash.owed.map(s=>`<div class="card"><div class="top"><div><span class="mute">${t('owe')}</span><br><b><bdi>${esc(s.shop)}</bdi></b><div class="mute">${t('nOrders')}: ${s.n}</div></div><div style="text-align:end"><div class="cash">${usd(s.owed)}</div><b><bdi>${ll(s.lbp,1)}</bdi></b></div></div><button class="btn ok" data-pay="${esc(s.shop_id)}">${t('iPaid')} <bdi dir="ltr">${usd(s.owed)}</bdi></button></div>`).join('')
+ +(cash.owed.length?'':`<div class="card mute">✓ ${t('oweNone')}</div>`)
+ +`<div class="card"><b>🛵 ${t('feesT')}</b><div class="sum"><div><span class="mute">${t('today')}</span><br><b dir="ltr">${usd(cash.fees_today)}</b></div><div><span class="mute">${t('all')}</span><br><b dir="ltr">${usd(cash.fees_all)}</b></div></div></div>`
+ +`<h2>${t('hist')}</h2>`+(cash.payments.map(p=>`<div class="card"><div class="top"><div><b><bdi>${esc(p.shop)}</bdi></b><div class="mute">${when(p.created_at)} · ${t('nOrders')}: ${p.n}</div><div style="font-weight:600;color:${p.status==='received'?'var(--ok)':p.status==='rejected'?'#b3261e':'#8a5200'}">${t(p.status)}</div></div><div style="text-align:end"><b dir="ltr">${usd(p.amount)}</b>${p.lbp!=null?`<div class="mute"><bdi>${ll(p.lbp,1)}</bdi></div>`:''}</div></div></div>`).join('')||`<div class="empty" style="padding:20px">${t('histNone')}</div>`)}
+function failDialog(id){const d=document.createElement('dialog');d.id='fl';d.dir=lang==='ar'?'rtl':'ltr';
+ d.innerHTML=`<h2>${t('failT')}</h2><div class="mute">${t('failH')}</div>${['no_answer','refused','wrong_address'].map(k=>`<button type="button" data-r="${k}">${t('f_'+k)}</button>`).join('')}<button type="button" style="border:0;color:var(--mute)">${t('back')}</button>`;
+ d.onclose=()=>d.remove();d.onclick=async e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const r=b.dataset.r;if(!r)return d.close();
+  d.querySelectorAll('button').forEach(x=>x.disabled=true);const{error}=await sb.rpc('driver_fail',{p_order:id,p_reason:r});d.close();if(error)toast(t('err'));load()};
+ document.body.append(d);d.showModal()}
+async function savePhone(){const v=dig($('myPhone').value);if(v.replace(/\D/g,'').length<7)return toast(t('phBad'));
+ const{error}=await sb.from('profiles').update({phone:v}).eq('id',me);if(error)return toast(t('err'));myPhone=v;$('myPhone').blur();render()}
+async function loadCash(){const who=me,{data,error}=await sb.rpc('driver_cash');if(who!==me)return;failed=!!error;if(!error)cash=data;render()}
 async function load(){
+ if(tab==='money'&&me&&role==='driver')return loadCash();
  if(!me||role!=='driver')return;
- const who=me,[own,near]=await Promise.all([
-  sb.from('orders').select('*,shops(name,phone,address,lat,lng),order_items(name,quantity)').eq('driver_id',me).order('created_at',{ascending:false}).limit(100),
-  pos?sb.rpc('driver_ready',{p_lat:pos.lat,p_lng:pos.lng}):{data:[]}]);
+ const who=me,[own,near,hist]=await Promise.all([
+  sb.from('orders').select('*,shops(name,phone,whatsapp,address,lat,lng),order_items(name,quantity)').eq('driver_id',me).order('created_at',{ascending:false}).limit(100),
+  pos?sb.rpc('driver_ready',{p_lat:pos.lat,p_lng:pos.lng}):{data:[]},tab==='done'?sb.rpc('driver_history'):{data:[]}]);
  if(who!==me)return;
- const error=own.error||near.error;
- failed=!!error;if(error)console.error(error);else orders=[...(pos?near.data||[]:[]),...own.data];render()}
+ const error=own.error||near.error||hist.error;
+ failed=!!error;if(error)console.error(error);else orders=[...(pos?near.data||[]:[]),...own.data,...(hist.data||[])];render()}
 async function start(user){
- me=user?user.id:null;role=null;hand=me?readHand():null;orders=[];failed=false;stopLocate();render();
+ me=user?user.id:null;role=null;cash=null;hand=me?readHand():null;orders=[];failed=false;stopLocate();render();
  if(!me)return;
- const {data,error}=await sb.from('profiles').select('role').eq('id',me).single();
- failed=!!error;role=data?data.role:null;render();if(role==='driver')locate();load()}
+ const {data,error}=await sb.from('profiles').select('role,phone').eq('id',me).single();
+ failed=!!error;role=data?data.role:null;myPhone=data?data.phone||'':null;render();if(role==='driver')locate();load()}
 sb.auth.onAuthStateChange((e,s)=>{const u=s&&s.user;if(e==='INITIAL_SESSION'||(u?u.id:null)!==me)setTimeout(()=>start(u),0)});
 document.addEventListener('submit',async e=>{e.preventDefault();const{error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});if(error)toast(t('bad'))});
 document.addEventListener('click',async e=>{
@@ -146,9 +185,16 @@ document.addEventListener('click',async e=>{
  if(b.id==='lang'){lang=lang==='ar'?'en':'ar';try{localStorage.setItem('lang',lang)}catch(x){}render()}
  else if(b.id==='out')await sb.auth.signOut();
  else if(b.id==='locBtn')locate();
+ else if(b.id==='phSave')savePhone();
+ else if(d.fail)failDialog(d.fail);
  else if(b.id==='setLoc')chooseLoc();
  else if(b.id==='useGps')setHand(null);
  else if(d.tab){tab=d.tab;render();load()}
+ else if(d.pay&&!busy){
+  const s=cash.owed.find(x=>x.shop_id===d.pay);if(!s||!confirm(t('payQ').replace('{a}',usd(s.owed)).replace('{s}',s.shop)))return;
+  busy=true;b.disabled=true;
+  const{error}=await sb.rpc('driver_pay_shop',{p_shop:d.pay,p_amount:s.owed});
+  toast(t(error?(error.message.includes('amount_changed')?'changed':'err'):'sent'));await loadCash();busy=false}
  else if((d.take||d.next)&&!busy){
   if(d.ask&&!confirm(t('confirm')))return;
   busy=true;b.disabled=true;
